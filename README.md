@@ -178,11 +178,15 @@ folder you choose, with its own copy of the computer's rekordbox, the mods and t
 Started from there (`platendoos.exe` / `platendoos.app`), rekordbox, its agent and the mods keep everything in the
 folder's `data` folder (the library, settings, login, the mods' config and caches): a rekordbox installed on that
 computer keeps its own and never sees it, and nothing is installed there. The folder may be renamed or moved, and
-the drive letter differ. rekordbox asks you to log in at its first start. Windows: tested under Wine, not yet on a
-PC (how it works: [docs/windows.md](docs/windows.md#a-portable-copy)). macOS: the patcher makes the copy (tried on
-a Mac's own disk), but rekordbox has not yet been started from one; it needs a drive formatted APFS or Mac OS
-Extended, or a disk image on the stick.
-`--check`, `--install`, `--uninstall` and `--portable <folder>` do the same without the window (from Terminal:
+the drive letter differ. Unless you untick *Portable copy: with my library and settings* (`--portable-fresh`), the
+copy starts with a copy of your rekordbox library and settings and the mods' settings, and is on its own from there
+(rekordbox must be closed while it is made; logins, the mods' caches and the music files aren't copied). rekordbox
+asks you to log in at its first start, and on a computer that never ran rekordbox, for an administrator (its own
+first-start step). Windows: tested under Wine, not yet on a
+PC (how it works: [docs/windows.md](docs/windows.md#a-portable-copy)). macOS: started from a copy on a Mac's own
+disk (its own library, the mods loaded, up to rekordbox's login window), not yet from a stick or on a second Mac;
+it needs a drive formatted APFS or Mac OS Extended, or a disk image on the stick.
+`--check`, `--install`, `--uninstall`, `--portable <folder>` and `--portable-fresh <folder>` do the same without the window (from Terminal:
 `"platendoos patcher.app/Contents/MacOS/platendoos patcher" --check`).
 
 Making the patchers: `tools/build/patcher_mac.sh` (→ `build/platendoos-patcher-mac.zip`) and

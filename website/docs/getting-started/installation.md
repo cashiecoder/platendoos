@@ -76,11 +76,19 @@ your computer), the mods, and the DDJ-FLX4 mapping inside it, and everything rek
 its `data` folder: the library, the settings, the login, the mods' config and caches.
 
 1. Plug in the stick, open the patcher and choose your mods and options (they go into the copy's own config).
-2. Click **Portable copy…** and choose the stick (or any folder). The patcher makes a `platendoos` folder in it
-   (about 1.5 GB on Windows). Choosing that folder again later updates it and keeps its data.
-3. On the other computer: open the folder and start **platendoos.exe** (Windows) or **platendoos.app** (macOS).
-4. **Log in.** The copy starts with rekordbox's data empty, so rekordbox asks for your AlphaTheta account (it needs
-   the internet for that). Your mods choices are there already.
+2. Decide what the copy starts with: **Portable copy: with my library and settings** (in the options, ticked unless
+   you untick it) gives it a copy of your rekordbox library and settings; unticked, it starts as a fresh rekordbox.
+   See [below](#with-your-library-and-settings). Close rekordbox first when it is ticked.
+3. Click **Portable copy…** and choose the stick (or any folder). The patcher makes a `platendoos` folder in it
+   (about 1.5 GB on Windows, plus your library when that goes along). Choosing that folder again later updates it
+   and keeps its data.
+4. On the other computer: open the folder and start **platendoos.exe** (Windows) or **platendoos.app** (macOS).
+5. **Log in.** Logins are never copied, so rekordbox asks for your AlphaTheta account (it needs the internet for
+   that). Your mods choices are there already.
+
+On a computer where rekordbox itself was never started, rekordbox first asks for an administrator's password (macOS)
+or permission (Windows): that is rekordbox's own first-start step, which sets up its licence store on that computer,
+the one thing a copy leaves there. On a Mac whose own rekordbox has done that already, the copy doesn't ask again.
 
 A rekordbox installed on that computer keeps its own library and settings and never sees the copy's, and nothing is
 installed there: no shortcuts, no FLX4 mapping in rekordbox's folder. The computer doesn't need rekordbox at all.
@@ -90,10 +98,30 @@ On Windows the copy checks at every start that it can keep its folders apart fro
 Windows version it doesn't know its way around), it says so and doesn't start rekordbox, rather than start it on
 that computer's own rekordbox data.
 
+### With your library and settings
+
+With **Portable copy: with my library and settings** ticked, the copy gets a copy of what rekordbox and the mods
+keep on your computer, and is on its own from there: what you change in the copy stays in the copy, and what you
+change on your computer afterwards doesn't reach it.
+
 | | |
 |---|---|
-| Windows | Tested under Wine so far, not yet on a PC. The folder holds `platendoos.exe`, a `rekordbox` folder (rekordbox's own, with the Visual C++ runtime it needs) and `data`. The windows need WebView2 on that PC (Windows 11 has it). |
-| macOS | The patcher makes the copy (tried on a Mac's own disk), but rekordbox has not yet been started from one. The folder holds `platendoos.app` and `data`. A Mac app needs a drive formatted APFS or Mac OS Extended: on an exFAT or FAT stick (as most come, and what Windows reads), make a disk image on it first (Disk Utility: *File > New Image > Blank Image*, format APFS), open it, and make the copy in there. macOS asks about the microphone at the first start on each Mac. |
+| Copied | rekordbox's library (the database with your tracks, playlists, cues and grids, and the analysis files: from wherever rekordbox's Preferences say the database is), rekordbox's settings (Preferences, MIDI and keyboard mappings, pad and FX settings, the models rekordbox downloaded), the sampler's sounds, and the mods' config and data |
+| Not copied | The logins: rekordbox's account and the streaming services' (the copy asks for them, so the copy and your computer never share one, and a lost stick has none on it). The mods' caches (kept stems are made again when needed). The music files |
+| Changed in the copy | The folders named in the settings (the library's, the recordings', the sampler's, the mods') become the copy's own in its `data` folder. A mod's folder setting that names a folder elsewhere (a cache on another drive) goes back to its default, inside the copy |
+
+Tracks keep the paths they have on your computer: started on your own computer the copy plays them as before; on
+another computer a track is found only when it is at the same place (the same path, or on the stick under the same
+drive letter or volume name).
+
+rekordbox has to be closed while the copy is made, so that its database is copied whole: the patcher says so and
+makes nothing when it is open. A copy that has a library of its own already (it was started, or took yours
+before) keeps it when you make the copy again: to take your library anew, remove the copy's `data` folder first.
+
+| | |
+|---|---|
+| Windows | Tested under Wine so far, not yet on a PC (rekordbox's administrator step at the first start among it). The folder holds `platendoos.exe`, a `rekordbox` folder (rekordbox's own, with the Visual C++ runtime it needs) and `data`. The windows need WebView2 on that PC (Windows 11 has it). |
+| macOS | Tried on a Mac's own disk: rekordbox started from the copy with its own library and the mods, up to rekordbox's login window. Not yet tried from a stick or on a second Mac. The folder holds `platendoos.app` and `data`. A Mac app needs a drive formatted APFS or Mac OS Extended: on an exFAT or FAT stick (as most come, and what Windows reads), make a disk image on it first (Disk Utility: *File > New Image > Blank Image*, format APFS), open it, and make the copy in there. macOS asks about the microphone at the first start on each Mac. |
 
 What isn't kept in the copy: tracks keep their full path in rekordbox's library, so tracks on the stick show as
 missing when the stick gets another drive letter (or volume name). An OpenRouter key for [autocue](/mods/autocue) is
@@ -188,7 +216,9 @@ The patcher does the same without its window:
 - `--install` installs with the mod choices from the config.
 - `--uninstall` uninstalls.
 - `--portable <folder>` makes a portable copy in that folder (in a `platendoos` folder in it, or updates the folder
-  itself when it is one), with the mod choices from the config.
+  itself when it is one), with the mod choices from the config and with this computer's rekordbox library and
+  settings ([above](#with-your-library-and-settings)).
+- `--portable-fresh <folder>` the same, as a fresh rekordbox: nothing of this computer's library or settings.
 
 For testing: `PLATENDOOS_SOURCE=<rekordbox.app, or on Windows rekordbox.exe>` takes that rekordbox instead of the
 installed one (for example a new version unpacked from its installer), and `PLATENDOOS_DEST=<a folder>` installs

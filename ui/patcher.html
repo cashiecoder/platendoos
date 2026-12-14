@@ -40,7 +40,7 @@
   #mods .row.unchecked .lbl, #mods .row.unchecked .det { color: var(--fg3); }
   button.link { background: none; border: 0; min-width: 0; padding: 0 0 0 10px; color: var(--accent); font-size: 11px; text-transform: none; letter-spacing: 0; font-weight: 500; }
   button.link:hover:not(:disabled) { background: none; text-decoration: underline; }
-  #options { display: flex; gap: 18px; flex-wrap: wrap; }
+  #options { display: flex; gap: 4px 18px; flex-wrap: wrap; align-items: center; }
   #work { display: none; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
   #work .progress { height: 8px; }
   #log { flex: 1; min-height: 80px; overflow: auto; font: 11.5px/1.5 ui-monospace, Menlo, Consolas, monospace; color: var(--fg2);
@@ -82,6 +82,7 @@
     <div class="card" id="optCard"><h2>Options</h2><div id="options">
       <label class="check" id="optFlx4"><input type="checkbox" data-opt="flx4"> DDJ-FLX4 mapping (decks 3/4 and stems; needs the flx4 mod)</label>
       <label class="check" id="optDesktop"><input type="checkbox" data-opt="desktop"> Desktop shortcut</label>
+      <label class="check" id="optTake" title="Ticked: the portable copy gets a copy of this computer's rekordbox library and settings and the mods' settings, and is on its own from there (rekordbox must be closed while it is made). Logins and music files aren't copied. Unticked: it starts as a fresh rekordbox."><input type="checkbox" data-opt="takeData"> Portable copy: with my library and settings</label>
     </div></div>
     <div class="card" id="work"><h2>Progress</h2><div class="progress"><div id="bar" style="width:0"></div></div><div id="log"></div></div>
   </div>
@@ -89,7 +90,7 @@
   <div id="foot">
     <button id="uninstall" class="danger">Uninstall</button>
     <button id="again">Check again</button>
-    <button id="portable" title="A platendoos folder for a USB stick, with its own copy of rekordbox and its own settings and library: it runs on another computer without touching the rekordbox there">Portable copy…</button>
+    <button id="portable" title="A platendoos folder for a USB stick, with its own copy of rekordbox and its own settings and library (a copy of this computer's, or fresh: see the options): it runs on another computer without touching the rekordbox there">Portable copy…</button>
     <span class="ver" id="ver"></span>
     <button id="close">Close</button>
     <button id="reveal" class="hidden"></button>
@@ -148,6 +149,7 @@
     $('allOn').disabled = $('allOff').disabled = working;
 
     $('optDesktop').classList.toggle('hidden', mac);
+    $('optTake').classList.toggle('hidden', !s.canPortable);
     document.querySelectorAll('[data-opt]').forEach(function (cb) { cb.checked = !!s[cb.dataset.opt]; cb.disabled = working; });
 
 
@@ -167,7 +169,8 @@
     if (s.phase === 'failed') { b.className = 'fail'; b.innerHTML = 'It didn\'t work: ' + rbm.esc(s.error) + '<div class="sub">Nothing of rekordbox\'s own was changed. The log above says how far it got.</div>'; }
     else if (s.phase === 'done' && portable) { b.className = 'done'; b.innerHTML = 'The portable copy is ready: ' + rbm.esc(s.made) + '<div class="sub">' +
       'Start ' + (mac ? 'platendoos.app' : 'platendoos.exe') + ' in that folder, on this or any other ' + (mac ? 'Mac' : 'PC') + '. It keeps its own rekordbox ' +
-      'library, settings and login, and the mods\' settings, in its data folder: rekordbox on the computer isn\'t touched. At its first start rekordbox asks you to log in.</div>'; }
+      'library, settings and login, and the mods\' settings, in its data folder: rekordbox on the computer isn\'t touched. ' +
+      'The log above says whether it starts with this computer\'s library and settings. At its first start rekordbox asks you to log in.</div>'; }
     else if (s.phase === 'done') { b.className = 'done'; b.innerHTML = 'platendoos is installed.' + '<div class="sub">' +
       (mac ? 'Start it as "platendoos" from ~/Applications (or with the button). Your rekordbox library and settings are shared with rekordbox.'
            : 'Start it as "platendoos" from the Start menu (or with the button). Your rekordbox library and settings are shared with rekordbox.') + '</div>'; }

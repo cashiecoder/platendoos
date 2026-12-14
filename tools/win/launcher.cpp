@@ -115,7 +115,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         SetEnvironmentVariableW(L"TEMP", (data / L"Temp").c_str());
         SetEnvironmentVariableW(L"TMP", (data / L"Temp").c_str());
         // (rekordbox's settings name where the copy was at its first start: changed if it has moved since)
-        rbm::portable::followMove(data, "AppData/Roaming", data / L"AppData" / L"Roaming" / L"rekordbox-mods" / L"config.txt");
+        rbm::portable::followMove(data, rbm::portable::kWindows);
+        // (no portable::firstStart here as on macOS: what rekordbox's first-start step, rbinit.exe, does to a copy on
+        // a PC hasn't been run yet; docs/windows.md "A portable copy")
     }
     if (exe.empty()) exe = findRekordbox();
     if (exe.empty()) fail(L"rekordbox wasn't found in C:\\Program Files\\rekordbox. Start platendoos.exe with --rekordbox <path to rekordbox.exe>.");

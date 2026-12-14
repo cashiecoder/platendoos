@@ -8,10 +8,12 @@
 // It also makes a portable copy (makePortable) in a folder of the user's choosing, for a USB stick: a platendoos
 // folder with its own copy of rekordbox (taken from this computer's, with the FLX4 mapping in it), the mods, and a
 // data folder for everything rekordbox and the mods write, so that it runs on any computer without touching the
-// rekordbox there (Windows: tools/win/portable.cpp; macOS: core/plat_mac.mm portableStart).
+// rekordbox there (Windows: tools/win/portable.cpp; macOS: core/plat_mac.mm portableStart). Unless asked for a fresh
+// one, the copy starts with this computer's rekordbox library and settings in its data folder (takeData below).
 // The window is ui/patcher.html (core/webui.h); patcher.cpp is the shared logic, install_mac.mm / install_win.cpp
 // the platform parts.
 #pragma once
+#include <stdint.h>
 #include <functional>
 #include <set>
 #include <string>
@@ -48,6 +50,7 @@ struct Options {
     std::set<std::string> off;  // mods turned off (the config's <mod>=0); the rest are on
     bool flx4 = true;     // the DDJ-FLX4 mapping for four decks and stems
     bool desktop = false; // Windows: a desktop shortcut too
+    bool takeData = true; // a portable copy starts with this computer's rekordbox library and settings (false: fresh)
 };
 
 // A progress line for the window and how far the whole job is (0..1); any thread.
@@ -61,6 +64,17 @@ std::string uninstall(const Target& t, const Step& step);
 // which is then updated and keeps its data). *made: the portable folder. "" or what went wrong (background thread).
 std::string makePortable(const Target& t, const Options& o, const std::string& folder, const Step& step, std::string* made);
 std::string portableConfigFile(const std::string& made);  // the config inside a portable copy
+// Where this computer's rekordbox and the mods keep what a portable copy can take along (full paths).
+struct Source {
+    std::string settings;  // Pioneer's settings folder (rekordbox6 is in it)
+    std::string library;   // Pioneer's library folder as it is unless moved (rekordbox, with master.db, is in it)
+    std::string mods;      // the mods' folder (config.txt)
+    std::string music;     // the Music folder (rekordbox/Sampler is in it)
+    std::vector<std::pair<std::string, std::string>> files;    // single files more: where it is, where it goes in the data folder
+    std::vector<std::pair<std::string, std::string>> folders;  // for the full paths in the settings: a folder here, what it is in the data folder
+};
+Source source();
+bool rekordboxOpen();  // a rekordbox (or a platendoos) is running on this computer
 void pickFolder(std::function<void(const std::string&)> done);  // the system's folder chooser (main thread; "" cancelled)
 void launch(const Target& t);
 void reveal(const std::string& path);
@@ -78,12 +92,24 @@ std::string configFile();    // platendoos's config (core/core.cpp): mac ~/Libra
 std::vector<Check> modChecks(const std::vector<bool>& found, bool mac);
 std::string humanSize(double bytes);
 
+// Shared: a portable copy (made: its folder) that starts with this computer's rekordbox library and settings
+// (Options::takeData). They are copied into its data folder: the library (database and analysis files; from where
+// rekordbox's settings say it is), rekordbox's settings, the sampler's sounds, the mods' config and data. Left here:
+// the logins (rekordbox's account and the streaming services': the copy asks for them, so the two never share one),
+// the mods' caches, and the music itself (tracks keep the paths they have on this computer). The full paths in the
+// settings are changed to the copy's own folders, so that it reads and writes nothing of this computer's. A copy
+// that has a library of its own already (it was started, or took one before) keeps it: nothing is copied over it.
+std::string takeProblem(const std::string& made);  // "" or why it can't be done now (rekordbox is open: checked before anything is made)
+uint64_t takeSize(const std::string& made);        // how much would be copied (0: nothing)
+std::string takeData(const std::string& made, const Step& step, double from, double to);  // "" or what went wrong; progress from..to
+
 // Shared: opens the window and looks for rekordbox (patcher.cpp).
 void start();
 bool windowOpen();  // the app quits once the window is closed (and nothing is being installed)
 bool busy();
 // Without a window: --check prints what the window would show, --install / --uninstall do it, --portable <folder>
-// makes a portable copy there (for testing and scripts; PLATENDOOS_DEST=<path> installs elsewhere,
+// makes a portable copy there and --portable-fresh <folder> one that starts without this computer's library and
+// settings (for testing and scripts; PLATENDOOS_DEST=<path> installs elsewhere,
 // PLATENDOOS_SOURCE=<rekordbox.app, on Windows rekordbox.exe> takes that rekordbox instead of the installed one,
 // PLATENDOOS_FLX4=0 leaves the FLX4 mapping out). The exit status.
 int cli(const std::string& cmd, const std::string& arg);

@@ -496,8 +496,9 @@ Target find() {
         say("ok", "This is the installed copy of the patcher: it can uninstall platendoos. To update, run the new patcher.");
     }
 
-    // A portable copy needs the same, but not the disk space here (it goes elsewhere) and not rekordbox closed (only
-    // its program files are copied); the installed copy of the patcher can make one too.
+    // A portable copy needs the same, but not the disk space here (it goes elsewhere) and not rekordbox closed (its
+    // program files are copied; one that takes the library along asks for that when it is made); the installed
+    // copy of the patcher can make one too.
     if (!payOk || !fs::exists(pay / L"rbportable.dll", ec)) t.portableProblem = "The patcher is incomplete.";
     else if (!haveTable) t.portableProblem = "This rekordbox version isn't supported yet.";
     t.portable = t.portableProblem.empty();
@@ -750,6 +751,20 @@ std::string portableConfigFile(const std::string& made) {
     return u8(fs::path(wide(made)) / L"data" / L"AppData" / L"Roaming" / L"rekordbox-mods" / L"config.txt");
 }
 
+// What a portable copy can take along (patcher.h). Its data folder stands in for the profile folder
+// (tools/win/portable.cpp routes AppData\Roaming, AppData\Local and Music to their names in it).
+Source source() {
+    fs::path roaming = knownFolder(FOLDERID_RoamingAppData), music = knownFolder(FOLDERID_Music);
+    Source src;
+    src.settings = src.library = u8(roaming / L"Pioneer");
+    src.mods = u8(roaming / L"rekordbox-mods");
+    src.music = u8(music);
+    src.folders = {{u8(roaming), "AppData/Roaming"}, {u8(knownFolder(FOLDERID_LocalAppData)), "AppData/Local"}, {u8(music / L"rekordbox"), "Music/rekordbox"}};
+    return src;
+}
+
+bool rekordboxOpen() { return !rekordboxRunning().empty(); }
+
 std::string makePortable(const Target& t, const Options& o, const std::string& folder, const Step& step, std::string* made) {
     std::error_code ec;
     if (!t.portable) return t.portableProblem;
@@ -767,16 +782,19 @@ std::string makePortable(const Target& t, const Options& o, const std::string& f
     if (fs::exists(to, ec) && !fs::exists(to / L"portable.txt", ec) && !fs::is_empty(to, ec))
         return u8(to) + " is in the way (a folder that isn't a portable platendoos): choose another folder, or remove it.";
     *made = u8(to);
+    if (o.takeData)
+        if (std::string why = takeProblem(*made); !why.empty()) return why;
 
     uint64_t paySize = 0;
     std::vector<fs::path> files = payloadFiles(from, &paySize);
     uint64_t rbSize = treeBytes(rb, leftOut), total = paySize + rbSize, done = 0;
+    uint64_t taken = o.takeData ? takeSize(*made) : 0;
     ULARGE_INTEGER freeBytes{};
     fs::path root = chosen.root_path();
     GetDiskFreeSpaceExW(root.c_str(), &freeBytes, nullptr, nullptr);
     uint64_t have = fs::exists(to, ec) ? treeBytes(to, [](const fs::path&) { return false; }) : 0;
-    if (freeBytes.QuadPart && freeBytes.QuadPart + have < total + (200ull << 20))
-        return "Not enough space on " + u8(root) + ": about " + humanSize((double)(total + (200ull << 20))) + " is needed, " +
+    if (freeBytes.QuadPart && freeBytes.QuadPart + have < total + taken + (200ull << 20))
+        return "Not enough space on " + u8(root) + ": about " + humanSize((double)(total + taken + (200ull << 20))) + " is needed, " +
                humanSize((double)(freeBytes.QuadPart + have)) + " is there.";
 
     step("Making a portable copy in " + *made + " (" + humanSize((double)total) + ")", 0.01);
@@ -785,7 +803,7 @@ std::string makePortable(const Target& t, const Options& o, const std::string& f
     double last = 0;
     auto progress = [&](uint64_t n) {
         done += n;
-        double p = 0.02 + 0.85 * (total ? (double)done / total : 1);
+        double p = 0.02 + (taken ? 0.6 : 0.85) * (total ? (double)done / total : 1);
         if (p - last > 0.01) step("", p), last = p;
     };
 
@@ -817,19 +835,24 @@ std::string makePortable(const Target& t, const Options& o, const std::string& f
 
     // The FLX4 mapping in the copy's own MidiMappings (never Program Files): the extended one, or rekordbox's own
     // (from the .original an install with the extended mapping keeps)
+    const double flx4At = taken ? 0.64 : 0.9;
     fs::path csv = rb / L"MidiMappings" / L"DDJ-FLX4.midi.csv", orig = csv;
     orig += L".original";
     std::string base, why;
-    if (!readFile(orig, &base) && !readFile(csv, &base)) step("  no DDJ-FLX4 mapping in rekordbox: skipped", 0.9);
+    if (!readFile(orig, &base) && !readFile(csv, &base)) step("  no DDJ-FLX4 mapping in rekordbox: skipped", flx4At);
     else {
         std::string m = o.flx4 ? flx4map::make(base, &why) : base;
-        if (o.flx4 && m.empty()) step("  FLX4 mapping skipped: " + why, 0.9), m = base;
-        else if (o.flx4) step("Adding the DDJ-FLX4 mapping (four decks, stems) to the copy's rekordbox", 0.9);
+        if (o.flx4 && m.empty()) step("  FLX4 mapping skipped: " + why, flx4At), m = base;
+        else if (o.flx4) step("Adding the DDJ-FLX4 mapping (four decks, stems) to the copy's rekordbox", flx4At);
         if (!writeFile(to / L"rekordbox" / L"MidiMappings" / L"DDJ-FLX4.midi.csv", m)) return "The DDJ-FLX4 mapping couldn't be written to the copy.";
     }
 
     invertedIcon(fs::path(wide(t.app)), to / L"platendoos.ico");  // (rekordbox's window and taskbar icon, as an install's)
     fs::create_directories(to / L"data", ec);
+    if (o.takeData) {
+        err = takeData(*made, step, taken ? 0.66 : 0.92, 0.97);
+        if (!err.empty()) return err;
+    }
     if (!writeFile(to / L"portable.txt", kPortableNote)) return "portable.txt couldn't be written to " + *made;
     step("Done: start platendoos.exe in " + *made + ". At its first start rekordbox asks you to log in.", 1);
     return "";

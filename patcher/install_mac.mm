@@ -526,6 +526,25 @@ std::string portableConfigFile(const std::string& made) {
     return made + "/data/Library/Application Support/rekordbox-mods/config.txt";
 }
 
+// What a portable copy can take along (patcher.h). Its data folder stands in for the home folder, so the paths
+// below it are the same there.
+Source source() {
+    std::string home = str(NSHomeDirectory());
+    Source src;
+    src.settings = home + "/Library/Application Support/Pioneer";
+    src.library = home + "/Library/Pioneer";
+    src.mods = home + "/Library/Application Support/rekordbox-mods";
+    src.music = home + "/Music";
+    // (rekordbox's and the mods' windows: where they were)
+    src.files = {{home + "/Library/Preferences/com.pioneerdj.rekordboxdj.plist", "Library/Preferences/com.pioneerdj.rekordboxdj.plist"}};
+    src.folders = {{home + "/Library", "Library"}, {home + "/Music/rekordbox", "Music/rekordbox"}};
+    return src;
+}
+
+bool rekordboxOpen() {  // (rekordbox's own app and every platendoos made from it have the same identifier)
+    return [NSRunningApplication runningApplicationsWithBundleIdentifier:@"com.pioneerdj.rekordboxdj"].count > 0;
+}
+
 // The portable copy: <folder>/platendoos/{platendoos.app, portable.txt, data/}. The app is made as install's (a copy
 // of rekordbox's app, patched and signed ad hoc, which holds on any Mac: the signature doesn't depend on the machine
 // or the path), next to the old one and swapped in when complete; data/ is left as it is.
@@ -548,7 +567,9 @@ std::string makePortable(const Target& t, const Options& o, const std::string& f
         return str(dir) + " is in the way (a folder that isn't a portable platendoos): choose another folder, or remove it.";
     if ([fm fileExistsAtPath:app] && !replaceable(app, t)) return str(app) + " is not a platendoos app: it is not replaced.";
     *made = str(dir);
-    uint64_t need = treeSize(ns(t.app)) + treeSize(ns(payload())) + (200ull << 20);
+    if (o.takeData)
+        if (std::string why = takeProblem(*made); !why.empty()) return why;
+    uint64_t need = treeSize(ns(t.app)) + treeSize(ns(payload())) + (o.takeData ? takeSize(*made) : 0) + (200ull << 20);
     NSDictionary* fs = [fm attributesOfFileSystemForPath:chosen error:nil];
     uint64_t freeBytes = [fs[NSFileSystemFreeSize] unsignedLongLongValue];
     if (freeBytes && freeBytes < need)
@@ -556,7 +577,7 @@ std::string makePortable(const Target& t, const Options& o, const std::string& f
     if (![fm createDirectoryAtPath:[dir stringByAppendingPathComponent:@"data"] withIntermediateDirectories:YES attributes:nil error:nil])
         return "The folder couldn't be made: " + str(dir);
 
-    const double N = 9;
+    const double N = o.takeData ? 11 : 9;  // (build's steps are 1..8 of N)
     NSString* tmp = [dir stringByAppendingPathComponent:@".platendoos-new.app"];
     NSString* old = [dir stringByAppendingPathComponent:@".platendoos-old.app"];
     for (NSString* p in @[ tmp, old ])
@@ -570,8 +591,15 @@ std::string makePortable(const Target& t, const Options& o, const std::string& f
         [fm removeItemAtPath:tmp error:nil];
         return e;
     }
-    step("Putting it in place", 8.5 / N);
     run(@"/bin/zsh", @[ @"-c", ns(kQuitScript), @"quit", app ]);  // (a copy that is running from there)
+    if (o.takeData) {  // (before the app: a library that can't be copied leaves what was there as it was)
+        e = takeData(*made, step, 8.2 / N, 10.4 / N);
+        if (!e.empty()) {
+            [fm removeItemAtPath:tmp error:nil];
+            return e;
+        }
+    }
+    step("Putting it in place", (N - 0.5) / N);
     if ([fm fileExistsAtPath:app] && rename(app.UTF8String, old.UTF8String) != 0) {
         [fm removeItemAtPath:tmp error:nil];
         return "The old app in the portable copy couldn't be replaced: " + std::string(strerror(errno));

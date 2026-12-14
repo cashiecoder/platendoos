@@ -22,11 +22,22 @@ installed platendoos in place (see [Installation](./installation#after-a-rekordb
   DDJ-FLX4 mapping inside it. Started from there on another computer, rekordbox, its agent and the mods keep
   everything in the folder's `data` folder: the library, the settings, the login, the mods' config and caches. A
   rekordbox installed on that computer keeps its own and never sees it, and nothing is installed there. The folder
-  can be renamed or moved, and the drive letter can differ per computer. rekordbox asks you to log in at the first
-  start. On Windows it checks at every start that it can keep its folders apart, and doesn't start rekordbox when it
-  can't. Windows: tested under Wine, not yet on a PC. macOS: the patcher makes the copy (tried on a Mac's own disk:
-  every hook in place, the app signed), but rekordbox has not yet been started from a copy; the stick must be APFS or
-  Mac OS Extended (or hold a disk image).
+  can be renamed or moved, and the drive letter can differ per computer. The copy starts with a copy of your
+  rekordbox library and settings (*Portable copy: with my library and settings* in the patcher's options, on unless
+  you untick it; `--portable-fresh <folder>` for one that starts as a fresh rekordbox): the library with its
+  analysis files, rekordbox's settings, the sampler's sounds and the mods' settings go into its `data` folder, the
+  folders named in those settings become the copy's own, and from there the two are apart (rekordbox must be closed
+  while it is made). Not copied: the logins (rekordbox asks you to log in at the first start, so the copy and your
+  computer never share one), the mods' caches, and the music itself: tracks keep the paths they have on your
+  computer, so on another one they are found only at the same place. A copy that has a library of its own already
+  keeps it when it is made again. On Windows it checks at every start that it can keep its folders apart, and doesn't start rekordbox when it
+  can't. rekordbox's own first start on a computer asks for an
+  administrator (it sets up its licence store): on a Mac whose own rekordbox did that already, a copy doesn't ask
+  again; on a computer that never ran rekordbox it asks, as rekordbox itself would. Windows: tested under Wine, not
+  yet on a PC (that administrator step among it). macOS: tried on a Mac's own disk, with this Mac's library and
+  settings taken along and fresh: rekordbox started from the copy with its own library, the mods loaded and nothing
+  written in the Mac's own folders, up to rekordbox's login window (not logged in there, not yet from a stick or on
+  a second Mac); the stick must be APFS or Mac OS Extended (or hold a disk image).
 - **Fixed: the tempo gauge no longer shows on a synced deck that isn't the master** (its tempo fader does nothing there)
   (**flx4**). It still shows on a deck that isn't synced and on the sync master. Tried on a Mac with a stand-in for the
   controller, not yet with a real DDJ-FLX4.
@@ -48,7 +59,7 @@ installed platendoos in place (see [Installation](./installation#after-a-rekordb
   13.4 kHz where rekordbox's sits at 10.5 kHz); not yet on a PC. The reverb, echo and roll stay macOS only for now
   (rekordbox for Windows inlines a function the echo hooks; the reverb's and the roll's weren't looked at yet). On a
   Mac, where the code was rearranged for this, the EQ and the filter measure as before (flat at the centre, kills of
-  22-24 dB); the reverb, echo, roll and isolator weren't listened to this time.
+  22-24 dB); the reverb, echo, roll and isolator were listened to and sound as before.
 - **Speakers and headphones lined up on Windows too** (**outputsync**; rekordbox 7.2.19, 7.2.20 and 7.3.0, off by
   default there until it has run on a PC: `outputsync=1`). With PC MASTER OUT and a controller rekordbox knows
   (DDJ-FLX4 and the others of its list), rekordbox for Windows plays to the controller and the PC's speakers through

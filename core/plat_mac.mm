@@ -16,6 +16,7 @@
 #include <sys/stat.h>
 #include <stdlib.h>
 #include <unistd.h>
+#include <uuid/uuid.h>
 #include <poll.h>
 #include <signal.h>
 #include <spawn.h>
@@ -496,7 +497,16 @@ void portableStart() {
         if (isLink && (len < 0 || std::string(cur, len) != target)) unlink(link.c_str()), isLink = false;
         if (!isLink && lstat(link.c_str(), &st) != 0) symlink(target.c_str(), link.c_str());
     }
-    portable::followMove(data, "Library", data + "/Library/Application Support/rekordbox-mods/config.txt");
+    portable::followMove(data, portable::kMac);
+    // (rekordbox's first start on a Mac asks for an administrator: not again when this user's own rekordbox did it)
+    {
+        struct passwd* pw = getpwuid(getuid());
+        uuid_t host;
+        uuid_string_t hostText = "";
+        struct timespec wait = {1, 0};
+        if (gethostuuid(host, &wait) == 0) uuid_unparse(host, hostText);
+        portable::firstStart(pw && pw->pw_dir ? std::string(pw->pw_dir) + "/" + portable::kMac.settings : "", data, portable::kMac, hostText);
+    }
     setenv("HOME", data.c_str(), 1);
     setenv("CFFIXED_USER_HOME", data.c_str(), 1);
     setenv("PLATENDOOS_PORTABLE", data.c_str(), 1);

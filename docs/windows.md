@@ -195,7 +195,36 @@ extended FLX4 mapping written into its `MidiMappings`), `portable.txt` and `data
   others), written at its first start. When the copy has moved (another drive letter, a renamed folder) the
   launcher changes them, and those in the other text files under `data\AppData\Roaming\Pioneer` and the mods'
   config, to where it is now before rekordbox starts (`core/portable_paths.h`; where it was is read from
-  `masterDbDirectory` itself).
+  `masterDbDirectory` itself). A path is changed in each way it is written (`/`, `\`, JSON's `\\`, and JUCE's XML,
+  which writes a character outside its plain set as `&#<code>;`), whole folder names only and only at the start of
+  a path. On macOS the settings are in `Library/Application Support/Pioneer` and the library in `Library/Pioneer`
+  (`portable::kMac` / `kWindows`).
+- With the patcher's *Portable copy: with my library and settings* (on unless unticked; `--portable-fresh` for
+  without) the copy starts with this computer's (`takeData`, `patcher/patcher.cpp`, shared with macOS): copied into
+  `data\` are `Pioneer\rekordbox` (from where `masterDbDirectory` says it is: the database and the analysis
+  files), `Pioneer\rekordbox6` (the settings) without its logins (`activations.xml`, `rbtkn`, `rb_rtkn`,
+  `rb_guser`, the streaming services' `*Setting.txt` and folders) and temporary folders, `Music\rekordbox\Sampler`
+  and `%APPDATA%\rekordbox-mods`. The same path change then makes this computer's folders the copy's
+  (`AppData\Roaming`, `AppData\Local`, `Music\rekordbox`, and the library's folder wherever it was), and a mod's
+  `<mod>_dir` setting that still names a folder outside the copy is removed (its default is inside). It is made
+  in `data\.taking` and moved in when complete, the library last: a copy that fails halfway leaves `data\` as it
+  was, and a `master.db` in `data\` means all of it is there, so making the copy again never copies over a library
+  the copy has. rekordbox must be closed (the database is SQLite files, copied as they are; they are compared with
+  the originals' size and time afterwards and copied again if rekordboxAgent wrote meanwhile). The mods' caches
+  (`%LOCALAPPDATA%\rekordbox-mods`) and the music stay. Compiled for Windows, run on macOS only (the shared code;
+  2026-12-14).
+- rekordbox's first start: without an `<init_done>` element in `rekordbox6\activations.xml` (the file its login
+  is in too, so a copy starts without it) rekordbox runs `rbinit.exe`, which sets up the Sentinel licence store,
+  and then writes that element. `rbinit.exe` asks for an administrator (its manifest says `requireAdministrator`),
+  so rekordbox starts it through the shell's `runas`, not `CreateProcess`: on a PC that means a UAC question at the
+  copy's first start, and an rbinit that runs outside the copy (it isn't started by the hooked function, and so
+  writes the PC's own `ProgramData`, where the copy's rekordbox doesn't look). Not run on a PC yet; under Wine,
+  which doesn't elevate, rbinit ran inside the copy. On macOS the store is the Mac's (rbinit runs as root, through
+  an administrator's password in the middle of rekordbox's start), so there the copy takes the `<init_done>` mark
+  alone from the Mac's own `activations.xml` before each start when it has none, and drops its own on a Mac that
+  has neither the mark nor an earlier start of this copy behind it (`portable::firstStart`,
+  `core/portable_paths.h`; the Macs a copy has started on are kept, hashed, in `first-start.txt` in the copy's
+  mods folder). The Windows launcher doesn't: what is right there depends on the PC run above.
 - It doesn't start half isolated. Before rekordbox starts, the launcher loads `rbportable.dll` itself and asks it
   (`rbportableCheck`) to hook the folder functions in its own process and ask each of them for every folder above:
   one that isn't answered from `data\` means a message saying which ("can't keep its settings apart from this PC's
