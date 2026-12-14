@@ -181,8 +181,8 @@ computer keeps its own and never sees it, and nothing is installed there. The fo
 the drive letter differ. Unless you untick *Portable copy: with my library and settings* (`--portable-fresh`), the
 copy starts with a copy of your rekordbox library and settings and the mods' settings, and is on its own from there
 (rekordbox must be closed while it is made; logins, the mods' caches and the music files aren't copied). rekordbox
-asks you to log in at its first start, and on a computer that never ran rekordbox, for an administrator (its own
-first-start step). Windows: tested under Wine, not yet on a
+asks you to log in at its first start, and on a Mac that never ran rekordbox, for an administrator (rekordbox's
+own first-start step; a copy on Windows never asks). Windows: run under Wine up to rekordbox's login window, not yet on a
 PC (how it works: [docs/windows.md](docs/windows.md#a-portable-copy)). macOS: started from a copy on a Mac's own
 disk (its own library, the mods loaded, up to rekordbox's login window), not yet from a stick or on a second Mac;
 it needs a drive formatted APFS or Mac OS Extended, or a disk image on the stick.

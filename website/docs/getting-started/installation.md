@@ -86,9 +86,10 @@ its `data` folder: the library, the settings, the login, the mods' config and ca
 5. **Log in.** Logins are never copied, so rekordbox asks for your AlphaTheta account (it needs the internet for
    that). Your mods choices are there already.
 
-On a computer where rekordbox itself was never started, rekordbox first asks for an administrator's password (macOS)
-or permission (Windows): that is rekordbox's own first-start step, which sets up its licence store on that computer,
-the one thing a copy leaves there. On a Mac whose own rekordbox has done that already, the copy doesn't ask again.
+On a Mac where rekordbox itself was never started, rekordbox first asks for an administrator's password: that is
+rekordbox's own first-start step, which sets up its licence store on that Mac, the one thing a copy leaves there.
+On a Mac whose own rekordbox has done that already, the copy doesn't ask again. On Windows a copy never asks: it
+keeps its licence store in its own `data` folder.
 
 A rekordbox installed on that computer keeps its own library and settings and never sees the copy's, and nothing is
 installed there: no shortcuts, no FLX4 mapping in rekordbox's folder. The computer doesn't need rekordbox at all.
@@ -120,7 +121,7 @@ before) keeps it when you make the copy again: to take your library anew, remove
 
 | | |
 |---|---|
-| Windows | Tested under Wine so far, not yet on a PC (rekordbox's administrator step at the first start among it). The folder holds `platendoos.exe`, a `rekordbox` folder (rekordbox's own, with the Visual C++ runtime it needs) and `data`. The windows need WebView2 on that PC (Windows 11 has it). |
+| Windows | Run under Wine so far (the copy made, moved and started up to rekordbox's login window), not yet on a PC. The folder holds `platendoos.exe`, a `rekordbox` folder (rekordbox's own, with the Visual C++ runtime it needs) and `data`. The windows need WebView2 on that PC (Windows 11 has it). |
 | macOS | Tried on a Mac's own disk: rekordbox started from the copy with its own library and the mods, up to rekordbox's login window. Not yet tried from a stick or on a second Mac. The folder holds `platendoos.app` and `data`. A Mac app needs a drive formatted APFS or Mac OS Extended: on an exFAT or FAT stick (as most come, and what Windows reads), make a disk image on it first (Disk Utility: *File > New Image > Blank Image*, format APFS), open it, and make the copy in there. macOS asks about the microphone at the first start on each Mac. |
 
 What isn't kept in the copy: tracks keep their full path in rekordbox's library, so tracks on the stick show as

@@ -32,8 +32,10 @@ What changed per release, for people using platendoos. The details of each mod a
   keeps it when it is made again. On Windows it checks at every start that it can keep its folders apart, and doesn't start rekordbox when it
   can't. rekordbox's own first start on a computer asks for an
   administrator (it sets up its licence store): on a Mac whose own rekordbox did that already, a copy doesn't ask
-  again; on a computer that never ran rekordbox it asks, as rekordbox itself would. Windows: tested under Wine, not
-  yet on a PC (that administrator step among it). macOS: tried on a Mac's own disk, with this Mac's library and
+  again (on a Mac that never ran rekordbox it asks, as rekordbox itself would), and on Windows a copy never asks:
+  it keeps its own licence store in its `data` folder. Windows: run under Wine (rekordbox 7.2.20: a copy made with
+  a library and fresh, made again, moved, and started with the mods up to rekordbox's login window, nothing
+  written outside the copy), not yet on a PC. macOS: tried on a Mac's own disk, with this Mac's library and
   settings taken along and fresh: rekordbox started from the copy with its own library, the mods loaded and nothing
   written in the Mac's own folders, up to rekordbox's login window (not logged in there, not yet from a stick or on
   a second Mac); the stick must be APFS or Mac OS Extended (or hold a disk image).

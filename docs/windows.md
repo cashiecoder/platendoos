@@ -211,20 +211,26 @@ extended FLX4 mapping written into its `MidiMappings`), `portable.txt` and `data
   was, and a `master.db` in `data\` means all of it is there, so making the copy again never copies over a library
   the copy has. rekordbox must be closed (the database is SQLite files, copied as they are; they are compared with
   the originals' size and time afterwards and copied again if rekordboxAgent wrote meanwhile). The mods' caches
-  (`%LOCALAPPDATA%\rekordbox-mods`) and the music stay. Compiled for Windows, run on macOS only (the shared code;
-  2026-12-14).
+  (`%LOCALAPPDATA%\rekordbox-mods`) and the music stay. Run under Wine (2026-12-14, rekordbox 7.2.20 with a
+  stand-in library in the prefix): the copy made in 15 s, the library byte for byte, no login file in it, paths
+  in both of rekordbox's own spellings changed (`C:/users/...` and `C:\users\...`, any case), another drive's
+  left; refused while rekordbox is open; a copy with a library kept it when made again; moved and renamed (a
+  space and an accent in the path) it followed at its next start. Not on a PC.
 - rekordbox's first start: without an `<init_done>` element in `rekordbox6\activations.xml` (the file its login
-  is in too, so a copy starts without it) rekordbox runs `rbinit.exe`, which sets up the Sentinel licence store,
-  and then writes that element. `rbinit.exe` asks for an administrator (its manifest says `requireAdministrator`),
-  so rekordbox starts it through the shell's `runas`, not `CreateProcess`: on a PC that means a UAC question at the
-  copy's first start, and an rbinit that runs outside the copy (it isn't started by the hooked function, and so
-  writes the PC's own `ProgramData`, where the copy's rekordbox doesn't look). Not run on a PC yet; under Wine,
-  which doesn't elevate, rbinit ran inside the copy. On macOS the store is the Mac's (rbinit runs as root, through
-  an administrator's password in the middle of rekordbox's start), so there the copy takes the `<init_done>` mark
-  alone from the Mac's own `activations.xml` before each start when it has none, and drops its own on a Mac that
-  has neither the mark nor an earlier start of this copy behind it (`portable::firstStart`,
-  `core/portable_paths.h`; the Macs a copy has started on are kept, hashed, in `first-start.txt` in the copy's
-  mods folder). The Windows launcher doesn't: what is right there depends on the PC run above.
+  is in too, so a copy starts without it) rekordbox runs `rbinit.exe`, which sets up the Sentinel licence store
+  in `ProgramData\SafeNet Sentinel`, and then writes that element. `rbinit.exe` asks for an administrator (its
+  manifest says `requireAdministrator`), so on a PC that would be a UAC question at a copy's first start, and an
+  rbinit that runs elevated, outside the copy, on the PC's own `ProgramData`. A copy doesn't need it: its
+  `ProgramData` is `data\ProgramData`, the copy's own folder, and there rekordbox makes the store by itself. So
+  the launcher writes the element into the copy's `activations.xml` before every start that finds none
+  (`portable::firstStartDone`, `core/portable_paths.h`): rbinit is never started, nothing asks for an
+  administrator and nothing is written on the PC. Run under Wine (below; rekordbox 7.2.20, 2026-12-14): with the
+  element and no store, rekordbox made `data\ProgramData\SafeNet Sentinel\...` itself and went on to its login
+  window, and `portable.log` shows no rbinit. Not run on a PC. On macOS the store is the Mac's (rbinit runs as
+  root, through an administrator's password in the middle of rekordbox's start), so there the copy takes the
+  element alone from the Mac's own `activations.xml` before each start when it has none, and drops its own on a
+  Mac that has neither the element nor an earlier start of this copy behind it (`portable::firstStart`; the Macs
+  a copy has started on are kept, hashed, in `first-start.txt` in the copy's mods folder).
 - It doesn't start half isolated. Before rekordbox starts, the launcher loads `rbportable.dll` itself and asks it
   (`rbportableCheck`) to hook the folder functions in its own process and ask each of them for every folder above:
   one that isn't answered from `data\` means a message saying which ("can't keep its settings apart from this PC's
@@ -263,6 +269,23 @@ vtable slot search, the fields it reads and the lock and pickup behaviour on 7.2
     python3 tools/win/emu/run.py            # every test against each rekordbox.exe under $RBWIN with a table
 
 See [tools/win/emu/README.md](../tools/win/emu/README.md) for writing a test and what runs for real.
+
+rekordbox for Windows itself runs under Wine on an Apple Silicon Mac as far as its login window (2026-12-14, Wine
+11.23 from github.com/Gcenx/macOS_Wine_builds under Rosetta, rekordbox 7.2.20's installed folder copied into the
+prefix's `C:\Program Files\rekordbox\rekordbox 7.2.20`). Enough to run the patcher (`platendoos patcher.exe
+--check | --install | --portable <folder>`: its command line prints to the terminal), the launcher, a portable
+copy and the mods' start (the table loads, the models load through DirectML on vkd3d). Two things it needs:
+
+- `ROSETTA_ADVERTISE_AVX=1` in the environment: rekordbox's TensorFlow library exits at start without AVX, which
+  Rosetta has but doesn't announce by itself.
+- Wine's `IDXGIOutput::WaitForVBlank` is a stub there that fails, and the JUCE display-sync thread in rekordbox
+  never ends when it does (its failure path doesn't look at the exit flag): the first window's destructor waits
+  for it forever, before any window shows. Patched in the Wine copy's `dxgi.dll`: the stub's body replaced with
+  `WaitForSingleObject(current thread, 16)` and `S_OK`.
+
+It stops at the login window: closing that without an account quits rekordbox (and under Wine the quit ends in
+"Unexpected application error", plain rekordbox too), so nothing behind the login is reached this way. Windows of
+the prefix are listed and closed from inside Wine with a few lines of `EnumWindows` / `PostMessage`.
 
 ## Paths on Windows
 

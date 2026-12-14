@@ -12,13 +12,16 @@
 // the same change once, when it is made: this computer's folders become the copy's (swapPaths, from the patcher).
 //
 // First start: rekordbox's first start for a user on a computer sets up its licence store with an administrator's
-// rights (its rbinit helper; macOS asks for an administrator's password, in the middle of the start), and then
-// writes a mark into activations.xml in its settings folder, next to its login. A portable copy has its own
-// settings folder, without that mark, so it would ask on a computer whose own rekordbox did that long ago. The mark
-// alone (nothing of the login) is copied from this computer's own rekordbox before each start, and taken out again
-// on a computer that has neither it nor this copy's own first start behind it (firstStart). macOS only: there the
-// licence store is the Mac's, outside any home folder. On Windows the store is in ProgramData, which a copy has of
-// its own, and what rbinit does to a copy there hasn't been run on a PC (docs/windows.md, "A portable copy").
+// rights (its rbinit helper; macOS asks for an administrator's password in the middle of the start, Windows asks
+// through UAC), and then writes a mark into activations.xml in its settings folder, next to its login. A portable
+// copy has its own settings folder, without that mark.
+//  - macOS: the store is the Mac's, outside any home folder. The mark alone (nothing of the login) is copied from
+//    the Mac's own rekordbox before each start, and taken out again on a Mac that has neither it nor this copy's
+//    own first start behind it (firstStart).
+//  - Windows: the store is in ProgramData, which a copy has of its own in data\, and there rekordbox makes it by
+//    itself without rbinit (the folder is the copy's: no administrator needed). rbinit would only ask for an
+//    administrator and set up the PC's own store, which the copy never reads. So a copy has the mark from its
+//    first start on (firstStartDone). Run under Wine (rekordbox 7.2.20, 2026-12-14); not on a PC.
 //
 // Header only, plain C++ (the Windows launcher is built without the rest of core).
 #pragma once
@@ -247,7 +250,32 @@ inline std::vector<std::string> initMarks(const std::string& xml) {
     return out;
 }
 
-// Before each start of a portable copy. own: Pioneer's settings folder of this computer's own rekordbox ("" when
+// An activations.xml (mine; "" for none yet) with these marks added. version: the <version .../> element for a new file.
+inline std::string withInitMarks(std::string mine, const std::vector<std::string>& marks, const std::string& version = "") {
+    std::string add;
+    for (const std::string& m : marks) add += "  " + m + "\n";
+    size_t end = mine.rfind("</activation_info>");
+    if (end == std::string::npos)
+        return "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\n<activation_info>\n  " + (version.empty() ? std::string("<version value=\"6.0\"/>") : version) + "\n" + add + "</activation_info>\n";
+    while (end && (mine[end - 1] == ' ' || mine[end - 1] == '\t')) end--;  // (the closing tag's own indent)
+    mine.insert(end, add);
+    return mine;
+}
+
+// Windows, before each start of a portable copy: the copy's activations.xml says rekordbox's first start is done,
+// as rekordbox itself writes it (see the top of this file). Nothing when it says so already.
+inline void firstStartDone(const std::filesystem::path& data, const Layout& l) {
+    namespace fs = std::filesystem;
+    std::error_code ec;
+    fs::path file = data / fs::path(l.settings) / "rekordbox6" / "activations.xml";
+    std::string mine;
+    readText(file, &mine);
+    if (!initMarks(mine).empty()) return;
+    fs::create_directories(file.parent_path(), ec);
+    writeText(file, withInitMarks(mine, {"<init_done feature=\"RB_ENTRY\" version=\"\"/>"}));
+}
+
+// macOS, before each start of a portable copy. own: Pioneer's settings folder of this computer's own rekordbox ("" when
 // unknown), data: the copy's data folder, machine: something that names this computer (any text; "" when unknown).
 //  - this computer's rekordbox has the mark and the copy hasn't: the copy gets it (rekordbox's first start was done
 //    here, the copy needn't ask for an administrator again).
@@ -273,19 +301,9 @@ inline void firstStart(const std::filesystem::path& own, const std::filesystem::
     bool known = id.empty() || seen.find(id) != std::string::npos;
     std::vector<std::string> here = initMarks(theirs), have = initMarks(mine);
     if (!here.empty() && have.empty()) {
-        std::string add;
-        for (const std::string& m : here) add += "  " + m + "\n";
-        size_t end = mine.rfind("</activation_info>");
-        if (end == std::string::npos) {
-            size_t v = theirs.find("<version"), ve = v == std::string::npos ? v : theirs.find('>', v);
-            std::string version = ve == std::string::npos ? "<version value=\"6.0\"/>" : theirs.substr(v, ve + 1 - v);
-            mine = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\n<activation_info>\n  " + version + "\n" + add + "</activation_info>\n";
-        } else {
-            while (end && (mine[end - 1] == ' ' || mine[end - 1] == '\t')) end--;  // (the closing tag's own indent)
-            mine.insert(end, add);
-        }
+        size_t v = theirs.find("<version"), ve = v == std::string::npos ? v : theirs.find('>', v);
         fs::create_directories(file.parent_path(), ec);
-        writeText(file, mine);
+        writeText(file, withInitMarks(mine, here, ve == std::string::npos ? "" : theirs.substr(v, ve + 1 - v)));
     } else if (here.empty() && !have.empty() && !known && !seen.empty()) {
         for (const std::string& m : have) {
             size_t a = mine.find(m), b = a + m.size();
