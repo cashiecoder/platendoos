@@ -1,7 +1,9 @@
 build 6AFC1795-66AA000
 # rekordbox 7.2.20 (Windows): what its code changed since 7.2.19, so that patcher/retable.h can't find it from
 # 7.2.19's signatures. Each line was checked by disassembling both builds side by side (2026-11-19) and then run on
-# a PC. tools/win/addtable.py merges these lines into the scanned table (see its header for the command).
+# a PC; the 8 lines of 0.9.1's ports at the end are here because no signature can carry them, and were checked by
+# disassembly only (2026-12-13, in 7.2.19 on 2026-12-14), not run on a PC. tools/win/addtable.py merges these lines
+# into the scanned table (see its header for the command).
 # Addresses are rvas, as in every table.
 
 # spotifyapi. Service::getPlaylistTracks (7.2.19: 2f0d490) and getLookupTracks (2f0d6a0) were rewritten: a stack
@@ -41,3 +43,70 @@ hook stem_sep4 call 2e0eca1 2daa690
 # getCurrentThreadHolder 2b30e40 with its result through rcx, the name at Thread+8 read by StreamingReader::fileOpen
 # 2de04c0, threadShouldExit's flag +0x1ed) were here until 2026-11-19 night; they are now verified in 7.2.19
 # (tools/win/verify/tidymenu.out.json: the same code there) and the scanner finds them from its signatures.
+
+# The Windows ports of 0.9.1: linein's input tempo and its deck display with the two load checks, bettergrid's
+# collection BPM, tfpool's warm-up, betterfx's filter / EQ / isolator, idlewake, relayout, outputsync (and, in the full
+# edition, one more line, below). Their 99 lines (100 in the full edition) were here from 2026-12-12/13,
+# checked by disassembly against the macOS 7.3.0 x86_64 code and against 7.3.0 for Windows (the same instructions with
+# addresses masked). Since 2026-12-14 they are verified in 7.2.19 too, each 7.2.19 function compared instruction by
+# instruction with this build's (tools/win/verify/{linein,bettergrid,tfpool,betterfx,idlewake,relayout,outputsync}
+# .out.json, whose "why" fields name this build's and 7.3.0's addresses), and the scanner finds 91 of them here (92 in
+# the full edition) from 7.2.19's signatures, each with the value checked by hand: those lines went. The 8 lines
+# below stay, because the signatures can't carry them. What a reader checking a newer build should know about this
+# build's code:
+# - linein's input tempo (lines here until 2026-12-14): DjSystem::getInputThruBPMManager 2e446c0, the BPMManager's
+#   detector +0x180 (mac 0x1a0), the player unit's own input buffer +0x220 (mac 0x238). AutoBPMDetectorUnit::getBPM
+#   2dc2fe0 is a leaf nothing calls (MSVC inlined it into onAutoBpmCalculated 2e4c360 and enableInputThru): it sits
+#   with the class's processBlock 2dc2820 and prepareToPlay 2dc2b50 (slots 10 and 6 of 5899380).
+# - linein's deck display and its two load checks (until 2026-12-14): MSVC kept PlayerComponent::isExternalInput
+#   197f960 as a function, so both mac sites are plain calls (UiPlayer::loadSongFile at 263565a, found by the RTTI of
+#   its local class GainInfo; handleMessageDragAndDrop at 25ffed5). TapComp::onBPMChanged and BPMManager::
+#   onAutoBpmCalculated take their secondary base as `this` (adj 304 / 352); MSVC has no getLocalBounds of its own,
+#   getScreenBounds 2ce2de0 inlines it (the width +0x40).
+# - bettergrid (until 2026-12-14): rekordboxDBController::modTrackBpm 2216ff0 is slot 140 of the primary vtable 3dec5c8
+#   (7.2.19 slot 139, 7.3.0 148, mac 152), called by address with scalar arguments on what
+#   DatabaseMediator::mainDBController 20acf80 returns.
+# - tfpool (until 2026-12-14): the hook tf_madmom is the one call of madmom::analyze 13187e0, at 1318f7c in its json
+#   overload; the callee destroys both String arguments (MSVC) and the result comes back through rcx.
+# - betterfx (until 2026-12-14): the mod finds each vtable slot by the method's address (msvcVtableSlot).
+#   ColorFxFilterDjm900NXS2::processEffectConcrete 2eb3720 is slot 25 (+0xc8; mac +0xd0, MSVC has one destructor
+#   slot); knob +0x260, PARAMETER +0x2e8, on flag +0x3c4 (7.2.19: +0x260 / +0x2e0 / +0x3b4; mac 7.3.0 and Windows 7.3.0
+#   0x480 / 0x508 / 0x5e4). EqualizerNXS2 (vtable 58b6ae0) and Isolator (58b6ba0) have their two processBlock
+#   overloads the other way round from the mac (slot 1 (float*, float*, int), slot 2 (AudioBuffer&, int, int)); the
+#   isolator's gain curve is an array the processBlocks index directly (57ec590; mac: a pointer variable).
+#   The three lines below are EqualizerNXS2::setParameter's band fields: setParameter 2f77970 (slot 3) is a small leaf
+#   without unwind info that the table has no address for, so the signatures can't find it: band 0 -> float +0x20
+#   (dirty +0x28), 1 -> +0x2c (+0x34), 2 -> +0x38 (+0x40), as on mac.
+off __ZN13EqualizerNXS212setParameterEjf|str|0 20
+off __ZN13EqualizerNXS212setParameterEjf|str|4 2c
+off __ZN13EqualizerNXS212setParameterEjf|str|2 38
+# The MID tables: on mac pointer variables, on Windows MSVC folded the pointers away and initialize 2f79190 indexes the
+# arrays in .rdata relative to the image base, not rip-relative, which a signature can't follow ('lea rdx,[image
+# base]; movsx rcx, word [rdx+rax*2+0x57ea500]', then Q [rdx+rcx*4+0x57eaea0] and dB [rdx+rcx*4+0x57e95a0],
+# make_eq_peaking(this, Q, dB)). These lines name the arrays (the mod reads them directly on Windows). Byte for byte
+# the macOS 7.3.0 tables (256 int16, 488 floats each).
+addr __ZN13EqualizerNXS213mp_s_vr_eqtblE 57ea500
+addr __ZN13EqualizerNXS217mp_mid_LowQ_eqtblE 57eaea0
+addr __ZN13EqualizerNXS217mp_mid_Gain_eqtblE 57e95a0
+# - idlewake (until 2026-12-14): MidiOutputHelper::run 255a540 waits at 255a5cb (hook midiout_wait) on juce 8's
+#   WaitableEvent::wait(double) 2b13020; MSVC moved LevelMeter's two startTimer calls into one function, 1af8fe0, which
+#   both draw paths call, and its tail jump to startTimer at 1af9033 is the hook meter_timer; EnvelopeGeneratorArray's
+#   processBlock(AudioBuffer&, int, int) 2f2a960 is slot 2 of 58b39f8 (the overloads the other way round again).
+#   The line below: EnvelopeGenerator::getEnvelopePtr 2f73070 ('mov rax,[rcx+0x140]; ret') is an 8-byte leaf nothing
+#   calls (inlined), so no signature reaches it; it sits right before createEnvelope 2f73080, as on the Mac. For
+#   idlewake_check only.
+addr __ZNK17EnvelopeGenerator14getEnvelopePtrEv 2f73070
+# - relayout (until 2026-12-14): juce::Component's vtable 5878168 has, from the Mac's order less one (one destructor
+#   slot), visibilityChanged +0x60, lookAndFeelChanged +0xc0, paint +0xf0, resized +0x138; the seven panels' own
+#   methods were compared with the Mac's by strings, fields and calls.
+#   The line below: Component::visibilityChanged is a lone 'ret 0' (2ce3e90, slot +0x60), which no signature can
+#   tell from any other; it is told by its slot, next to setVisible 2ce3ea0.
+addr __ZN4juce9Component17visibilityChangedEv 2ce3e90
+# - outputsync (until 2026-12-14; Windows-only classes, named by the Itanium spelling of their RTTI names): PC MASTER
+#   OUT with a controller of rekordbox's mix-device list (DeviceDefs::isCombinerTarget 2452e20) makes
+#   AudioDeviceManager::setAudioDeviceSetup 2d37dd0 open "Pioneer MIX ASIO", rekordbox's two-device combiner: device 0
+#   the PC's speakers, device 1 the unit, each through addDevice 10659a0 (DeviceWrapper: +0x10 the combiner, +0x18
+#   the device, +0x30 set for the unit). DeviceWrapper::audioDeviceIOCallbackWithContext 1069d80 is slot 1 of the
+#   wrapper's vtable (the mod swaps it); the combiner's sample rate +0x268; a device's getOutputLatencyInSamples is its
+#   slot 0xa0.
+

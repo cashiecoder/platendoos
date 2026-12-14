@@ -210,7 +210,7 @@ for o in srcoffs:
 
 out += ['addr %s %x' % (k, v) for k, v in sorted(addr.items())]
 reg_lines = ['hookreg %s %s %d' % (n, r, a) for n, (r, a) in hookregs.items() if any(l.split()[1] == n for l in hook_lines)]
-out += sorted(off_lines) + sorted(hook_lines) + sorted(reg_lines) + sorted(adj_lines)
+out += sorted(set(off_lines)) + sorted(hook_lines) + sorted(reg_lines) + sorted(adj_lines)  # (set: a field two declarations name)
 out += ['# ' + n for n in notes + hooknotes] + ['# dropped %s: %s' % kv for kv in drop.items()]
 print('\n'.join(out))
 print('%s: %d addresses, %d fields, %d hooks; %d notes' % (build, len(addr), len(off_lines), len(hook_lines), len(notes)), file=sys.stderr)

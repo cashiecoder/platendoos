@@ -1,0 +1,10 @@
+[
+ {
+  "item": "__ZN2db21rekordboxDBController11modTrackBpmEjjb",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x14217e870",
+  "confidence": "high",
+  "why": "bettergrid, the collection's BPM following the saved grid (7.2.19, 2026-12-14). 0x14217e870 = slot 139 of rekordboxDBController's primary vtable 0x143d3a1c0 (RTTI .?AVrekordboxDBController@db@@, subobject 0, 206 slots), the slot before modTrackBeatInfo 0x14217e920 (slot 140, 16 instructions identical to 7.2.20's 0x1422170a0): 47 of 48 instructions identical to 7.2.20's 0x142216ff0 (rip-relative and call targets masked): 'cmp dword [rcx+0x44],1; movzx edi,r9b; mov esi,r8d; mov ebp,edx; ... jne; mov eax,-1', 'mov rax,[rcx+0x10]; add rcx,0x10; call [rax+0x9e8]' (modifyBPM: 0x14219a450 in the +0x10 vtable 0x143d3a838, 74 instructions identical to 7.2.20's 0x142232bd0), 'mov byte [rbx+0x7c],1', getCashedDataIndex 0x142190ce0 (= 7.2.20's 0x142229460, identical), [[[rbx+0x88]]+i*8]: 'mov [rdi+0x3a8],esi'. The one difference: updateTrackInfoUpdated is 'call [rax+0x5d8]' (slot 187 = 0x1421902a0, its body 93 of 94 identical to 7.2.20's slot 188 0x142228a20, whose own vcall is one slot lower too: 7.2.20 has one more virtual earlier in the vtable, which is also why modTrackBpm is slot 140 there). Same as mac 7.2.19's 0x1019cd4a0 (+0x44, +0x7c, +0x88, +0x3a8). Scalar arguments (rcx this = the whole controller, edx id, r8d BPM * 100, r9b), as the mod calls it. Earlier notes: In 7.2.20 0x142216ff0, 7.3.0 0x1422810c0 (tools/win/verify/rekordbox-<build>.add): a virtual of rekordboxDBController (primary vtable slot 140 in 7.2.20, mac 152), the slot before modTrackBeatInfo; 'cmp dword [rcx+0x44],1; movzx edi,r9b; mov esi,r8d; mov ebp,edx; ... jne; mov eax,-1', then 'mov rax,[rcx+0x10]; add rcx,0x10; call [rax+0x9e8]' (modifyBPM), 'mov byte [rbx+0x7c],1', 'call [rax+0x5e0]' (updateTrackInfoUpdated), getCashedDataIndex, 'mov [rdi+0x3a8],esi'. Look for the same code in a slot of 7.2.19's rekordboxDBController primary vtable (RTTI .?AVrekordboxDBController@db@@)"
+ }
+]

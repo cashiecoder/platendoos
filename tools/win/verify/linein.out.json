@@ -225,5 +225,250 @@
   "fn": null,
   "confidence": "high",
   "why": "Same flag semantics as mac: byte [unit+0x208] is written only by the ctor (0, 0x142da4370) and the enableInputThru code (DjSystem::enableInputThru 0x142d75f30 with both inlined, plus uncalled copies 0x142cd5190/0x142da4230); processBlock only reads it. DjSystem::enableInputThru has the mac callers: DeckMuteManager::updateMuteState 0x1418bbe30 calls it with false at 0x1418bc032 after its 'STATE CHANGE!!! DECK n : PLAY' log, then mutes via getPlayerControl vcall +0x268 and getMixerControl (0x142d76620) vcall +0x170, as mac; checkDDJRRSelector 0x1418bc910 and changeDvsMode 0x1418ee450 too. So rekordbox switches it off on its own on Windows as well: holding the flag on every block is still needed"
+ },
+ {
+  "item": "__ZN6rbxfrm21RekordboxDjPlayerUnit12processBlockERN4juce11AudioBufferIfEERNS1_10MidiBufferE",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN6rbxfrm21RekordboxDjPlayerUnit12processBlockERN4juce11AudioBufferIfEERNS1_10MidiBufferE",
+  "kind_recipe": "add x0",
+  "nth": 0,
+  "value": "0x220",
+  "confidence": "high",
+  "why": "O_unitBuf, linein (7.2.19): RekordboxDjPlayerUnit's own input buffer (mac 0x238), as this file's processBlock entry (0x142da3c80) found it: numChannels +0x220, size +0x224 (each block copies min(numSamples, [unit+0x224]) frames), channels +0x230, isClear +0x340 (O_bufClear's entry: 0x220+0x120); the BPM detector [unit+0x360] gets lea rdx,[unit+0x220] while the thru byte +0x208 is set. The same code and offsets in 7.2.20 (0x142e71f60) and 7.3.0 (0x142f56f00), checked 2026-12-12 (rekordbox-<build>.add). The mod sets +0x224 to the block's length around the original call, as on mac (the detector otherwise hears the prepared size per block and reads the tempo low)"
+ },
+ {
+  "item": "__ZNK8DjSystem22getInputThruBPMManagerEi",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x142d75e50",
+  "confidence": "high",
+  "why": "linein, the input's tempo (7.2.19, 2026-12-14). 0x142d75e50 (a leaf, 0x5f bytes, right before DjSystem::enableInputThru 0x142d75f30): the only match in 7.2.19 of 7.2.20's 0x142e446c0 bytes, identical instruction for instruction: 'mov r8,[rcx+0x58]' (O_sysGraph 0x58), the 0x5e715e28 check through [r8+0x418]'s vbtable, 'cmp edx,[r8+0x51c]; jge ret 0', [[r8+0x510]+deck*8]+0x358 (O_graphCount / O_graphUnits / the BPMManager field as this file's enableInputThru entries). Its one caller is VirtualDeckPanel::TapComp's constructor 0x141953260 (call at 0x1419537a9 after SingletonHolder<DjEngineIF>::get 0x141424a00 and getDjSystem 0x1425400c0, result to [rdi+0x158], then the listener array [rax+0x198]); that constructor is identical to 7.2.20's 0x1419da8a0 (376 instructions, compared instruction by instruction with 7.2.20 (capstone, rip-relative and call targets masked)). Earlier notes: linein, the input's tempo (2026-12-12): not checked in 7.2.19 (its exe wasn't at hand); until it is, 7.2.19 has no input tempo (optional in the mod). In 7.2.20 0x142e446c0, 7.3.0 0x142f29590 (tools/win/verify/rekordbox-<build>.add): 'mov r8,[rcx+0x58]', the 0x5e715e28 vbtable check, 'cmp edx,[r8+0x51c]; jge ret 0', [[r8+0x510]+deck*8]+0x358; its one caller is VirtualDeckPanel::TapComp's constructor (decks 3/4: getDjSystem, then the result to +0x158 and the listener array +0x198). Look for the same next to DjSystem::enableInputThru 0x142d75f30"
+ },
+ {
+  "item": "__ZN6rbxfrm10BPMManager19onAutoBpmCalculatedEv",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN6rbxfrm10BPMManager19onAutoBpmCalculatedEv",
+  "kind_recipe": "ldr x0",
+  "nth": 1,
+  "value": "0x180",
+  "win_fn": "0x142d7e320",
+  "confidence": "high",
+  "why": "O_managerDetector, linein (7.2.19, 2026-12-14): BPMManager's AutoBPMDetectorUnit* is +0x180 (mac 0x1a0). onAutoBpmCalculated 0x142d7d910 (slot 1 of BPMManager's vtable 0x1457db400 for the AutoBPMDetectorUnit::Listener subobject +0x160) reads 'mov rdx,[rcx+0x20]' = 0x160+0x20; BPMManager::prepareToPlay 0x142d7e320 (slot 6 of the primary vtable 0x1457db170) reads it whole: setPlayConfigDetails 0x142c41da0([rcx+0x108], [rcx+0x10c], ...), then 'mov rcx,[rbx+0x180]' and its vtable +0x30. Both identical to 7.2.20's 0x142e4c360 / 0x142e4cd70. Earlier notes: O_managerDetector, linein (2026-12-12): not checked in 7.2.19. In 7.2.20 and 7.3.0 the BPMManager's AutoBPMDetectorUnit* is +0x180 (mac 0x1a0): BPMManager::prepareToPlay (primary vtable slot 6) calls setPlayConfigDetails([this+0x108], [this+0x10c], ...) then [rbx+0x180]'s vtable +0x30; onAutoBpmCalculated is only slot 1 of the AutoBPMDetectorUnit::Listener vtable (subobject +0x160): 'cmp dword [rcx+0x18],2; mov rdx,[rcx+0x20]', getBPM inlined"
+ },
+ {
+  "item": "__ZN6rbxfrm19AutoBPMDetectorUnit6getBPMEv",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x142cf47c0",
+  "confidence": "high",
+  "why": "linein (7.2.19, 2026-12-14). 0x142cf47c0: the only match in 7.2.19 of 7.2.20's 39-byte leaf 0x142dc2fe0, the same bytes: 'mov rax,[rcx+0x3b0]; cmp byte [rax+0xca],0; je; mov rax,[rax+0x1d8]; mov [rcx+0x158],rax; vmovsd xmm0,[rcx+0x158]; ret'. No .pdata entry and no callers (inlined everywhere, as in 7.2.20); it sits 0x490 after AutoBPMDetectorUnit::prepareToPlay 0x142cf4330 (slot 6 of the class's vtable 0x1457d3508, processBlock slot 10 = 0x142cf4000), the same distance as in 7.2.20 (0x142dc2b50 -> 0x142dc2fe0). Earlier notes: linein (2026-12-12): not checked in 7.2.19. In 7.2.20 0x142dc2fe0, 7.3.0 0x142ea7ca0: a 39-byte leaf nothing calls (inlined everywhere): 'mov rax,[rcx+0x3b0]; cmp byte [rax+0xca],0; je; mov rax,[rax+0x1d8]; mov [rcx+0x158],rax; vmovsd xmm0,[rcx+0x158]; ret' (mac 0x3d8/0xda/0x1e8/0x180), byte for byte the code inlined into onAutoBpmCalculated. Search 7.2.19 for those bytes"
+ },
+ {
+  "item": "linein_loadExternal",
+  "kind": "hook",
+  "verdict": "ok",
+  "sites": [
+   "0x14259794a"
+  ],
+  "target": "0x1418f8380",
+  "confidence": "high",
+  "why": "7.2.19 (2026-12-14): UiPlayer::loadSongFile 0x1425978e0 (the only user of its local class GainInfo's vtable 0x143de5518, RTTI .?AVGainInfo@?1??loadSongFile@UiPlayer@djplay@@...; 1079 of 1081 instructions identical to 7.2.20's 0x1426355f0, the other two a line number in r9d) calls PlayerComponent::isExternalInput 0x1418f8380 (E8) at 0x14259794a with ([[this+0x450]+0xe0], [rdi+0x2e8]), its only call of it; then StatusBar get 0x1413e0420 and common::kExternalInputOperateErrorLoad 0x146011f48. isExternalInput 0x1418f8380 is 7.2.20's 0x14197f960 instruction for instruction ([this+0x148], deck 1-4, [+deck*8+0x440], jne VirtualDeckPanel::isExternalInput 0x141951ce0). Earlier notes: linein, the input's tempo on the deck (2026-12-13): not checked in 7.2.19; until it and linein_dropExternal are, 7.2.19 shows no tempo display (the mod needs both). 7.2.20: UiPlayer::loadSongFile 0x1426355f0 (the only user of the vtable of its local class GainInfo) calls PlayerComponent::isExternalInput 0x14197f960 at 0x14263565a with ([[this+0x450]+0xe0], [this+0x2e8]), then StatusBar get and the String common::kExternalInputOperateErrorLoad; 7.3.0 0x14271a5da -> 0x1419c9160. The same 7.2.20 and 7.3.0 entries for the display itself are in tools/win/verify/rekordbox-<build>.add (linein block of 2026-12-13); check each in 7.2.19 the same way"
+ },
+ {
+  "item": "linein_dropExternal",
+  "kind": "hook",
+  "verdict": "ok",
+  "sites": [
+   "0x1425621c5"
+  ],
+  "target": "0x1418f8380",
+  "confidence": "high",
+  "why": "7.2.19 (2026-12-14): UiPlayer::handleMessageDragAndDrop 0x142561b40 (3045 instructions identical to 7.2.20's 0x1425ff850, the rest its jump-table data) calls PlayerComponent::isExternalInput 0x1418f8380 (E8) at 0x1425621c5: 'mov edx,[r14+0x458]; inc edx; mov rcx,[r14+0x450]; mov rcx,[rcx+0xe0]; call', its only call of it; then StatusBar get 0x1413e0420 and the same error String 0x146011f48, whose only other users are its initialiser (0x1405dbda0) and destructor. Earlier notes: linein (2026-12-13): not checked in 7.2.19. 7.2.20: UiPlayer::handleMessageDragAndDrop 0x1425ff850 calls PlayerComponent::isExternalInput 0x14197f960 at 0x1425ffed5 ('mov edx,[rsi+0x458]; inc edx; mov rcx,[r14+0x450]; mov rcx,[rcx+0xe0]; call'), then StatusBar get and the same error String (its only users besides its initialiser and destructor are these two sites); 7.3.0 0x1426e4e55 -> 0x1419c9160"
+ },
+ {
+  "item": "__ZN6djplay16VirtualDeckPanel16setExternalInputEb",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x141951bd0",
+  "confidence": "high",
+  "why": "linein, the deck's TAP / BPM display (7.2.19, 2026-12-14). 0x141951bd0: the only match of 7.2.20's 0x1419d9210, 80 instructions identical: byte [rcx+0x345] = flag, the children (getNumChildComponents 0x142c128e0 / getChildComponent 0x142c128c0) but VirtualDeckComp ([+0x240], its Component at +0x10) and TapComp [+0x358] hidden through vtable +0x58, [+0x350]/[+0x200] when off, TapComp's setVisible, call 0x14194d900, then 'jmp VirtualDeckComp::updateAudioState 0x1419467c0' with [+0x240]."
+ },
+ {
+  "item": "__ZNK6djplay16VirtualDeckPanel15isExternalInputEv",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x141951ce0",
+  "confidence": "high",
+  "why": "linein (7.2.19, 2026-12-14). 0x141951ce0, the leaf right after setExternalInput 0x141951bd0: 'movzx eax, byte [rcx+0x345]; ret' (as 7.2.20's 0x1419d9320); PlayerComponent::isExternalInput 0x1418f8380 tail-jumps to it ('jne 0x141951ce0') with [[this+0x148]+deck*8+0x440], deck 1-4."
+ },
+ {
+  "item": "O_panelVdecks",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN6djplay15PlayerComponent20autoBpmExternalInputEi",
+  "kind_recipe": "ldr x8",
+  "nth": 0,
+  "value": "0x448",
+  "win_fn": "0x1419048b0",
+  "confidence": "high",
+  "why": "PlayerPanelL's VirtualDeckPanel*[4] (deck 0 at +0x448; mac 0x468), 7.2.19 (2026-12-14): PlayerComponent::autoBpmExternalInput is 0x1418f83c0 ('mov rcx,[rcx+0x148]; lea eax,[rdx-1]; cmp eax,4; jae; mov rcx,[rcx+rdx*8+0x440]; ... jne VirtualDeckPanel::autoBpm 0x141951d40'), deck 1-4, so deck 0 = 0x448: identical to 7.2.20's 0x14197f9a0; isExternalInput 0x1418f8380 reads it the same way. The read with the literal 0x448 is in PlayerPanelL::updateDVSThroughMode 0x1419048b0 (in the table): VirtualDeckPanel::setInputThru 0x141951150 on [rsi+0x448/0x450/0x458/0x460] (linein.out.json's entry for it), hence win_fn."
+ },
+ {
+  "item": "O_vdeckComp",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN6djplay16VirtualDeckPanel12setInputThruEb",
+  "kind_recipe": "ldr x19",
+  "nth": 3,
+  "value": "0x240",
+  "win_fn": "0x141951150",
+  "confidence": "high",
+  "why": "VirtualDeckPanel's VirtualDeckComp* (as mac 0x240), 7.2.19 (2026-12-14): setInputThru 0x141951150 'cmp byte [rcx+0x340],dl; ... mov rcx,[rcx+0x240]; call VirtualDeckComp::updateAudioState 0x1419467c0' (168 instructions identical to 7.2.20's 0x1419d8790); setExternalInput 0x141951bd0 also reads [rdi+0x240] and jumps to updateAudioState with it."
+ },
+ {
+  "item": "O_vdeckTap",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN6djplay16VirtualDeckPanel7autoBpmEv",
+  "kind_recipe": "ldr x0",
+  "nth": 0,
+  "value": "0x358",
+  "win_fn": "0x141951d40",
+  "confidence": "high",
+  "why": "VirtualDeckPanel's TapComp* (as mac 0x358), 7.2.19 (2026-12-14): VirtualDeckPanel::autoBpm 0x141951d40 (only match of 7.2.20's 0x1419d9380, identical) 'mov rbx,[rcx+0x358]', then setToggleState 0x142c1eb70 on [rbx+0x148] (1) and [rbx+0x150] (0), and [rbx+0x158] -> jmp BPMManager::enableAutoBpm 0x142d7e840; setExternalInput 0x141951bd0 also compares/hides [rdi+0x358]."
+ },
+ {
+  "item": "O_tapManager",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN6djplay16VirtualDeckPanel7autoBpmEv",
+  "kind_recipe": "ldr x19",
+  "nth": 2,
+  "value": "0x158",
+  "win_fn": "0x141951d40",
+  "confidence": "high",
+  "why": "TapComp's BPMManager* (mac 0x150), 7.2.19 (2026-12-14): autoBpm 0x141951d40 'mov rcx,[rbx+0x158]; test; jmp BPMManager::enableAutoBpm 0x142d7e840'; TapComp's constructor 0x141953260 stores getInputThruBPMManager's result at [rdi+0x158]; buttonClicked 0x141953d00 (subobject +0xf0) reads it as [rbx+0x68]."
+ },
+ {
+  "item": "O_compThruText",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN6djplay15VirtualDeckComp16updateAudioStateEv",
+  "kind_recipe": "ldr x19",
+  "nth": 5,
+  "value": "0x670",
+  "win_fn": "0x1419467c0",
+  "confidence": "high",
+  "why": "VirtualDeckComp's INPUT THROUGH label (mac 0x8b8), 7.2.19 (2026-12-14): updateAudioState 0x1419467c0 (66 instructions identical to 7.2.20's 0x1419cde00): state 3 when the panel's [[rcx+0x210]+0x340] (thru) is set, stored at [rcx+0x688]; the labels [rbx+0x658]..[rbx+0x680] each shown through vtable +0x58 when the state is theirs, 'mov rcx,[rbx+0x670]; cmp dword [rbx+0x688],3' = INPUT THROUGH."
+ },
+ {
+  "item": "O_setVisible",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN6djplay15VirtualDeckComp16updateAudioStateEv",
+  "kind_recipe": "ldr x8",
+  "nth": 7,
+  "value": "0x58",
+  "win_fn": "0x1419467c0",
+  "confidence": "high",
+  "why": "juce::Component vtable: setVisible(bool) (mac 0x60; MSVC one destructor slot), 7.2.19 (2026-12-14): updateAudioState 0x1419467c0 'call [rax+0x58]' on each label; slot 11 of juce::Component's vtable 0x1457b2378 is 0x142c15680, setVisible: 'movzx eax, byte [rcx+0xe8]; shr al,1; and al,1; cmp al,dl' (the visible flag against the argument), as 7.2.20's 0x142ce3ea0."
+ },
+ {
+  "item": "O_tapListener",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN6djplay16VirtualDeckPanel7TapCompC1Ei",
+  "kind_recipe": "add x19",
+  "nth": 3,
+  "value": "0x130",
+  "win_fn": "0x141953260",
+  "confidence": "high",
+  "why": "TapComp's BPMManager::Listener base (as mac 0x130), 7.2.19 (2026-12-14): TapComp's constructor 0x141953260 (identical to 7.2.20's 0x1419da8a0, 376 instructions) 'lea r14,[rdi+0x130]', stores the Listener vptr 0x143a343b8 at [r14] (RTTI: TapComp's vtable for subobject 304 = 0x130), and appends r14 to the manager's listener array."
+ },
+ {
+  "item": "O_managerListeners",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN6djplay16VirtualDeckPanel7TapCompC1Ei",
+  "kind_recipe": "ldr x0",
+  "nth": 1,
+  "value": "0x198",
+  "win_fn": "0x141953260",
+  "confidence": "high",
+  "why": "BPMManager's juce::Array<Listener*> (data +0x198, allocated +0x1a0, used +0x1a4; mac 0x1b8), 7.2.19 (2026-12-14): the constructor 0x141953260 after getInputThruBPMManager 0x142d75e50: 'mov r8,[rax+0x198]; movsxd rdx,[rax+0x1a4]' (look for r14), 'mov r9d,[rbx+0x1a0]' (grow), as 7.2.20."
+ },
+ {
+  "item": "O_tapLabel",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN6djplay16VirtualDeckPanel7TapComp7resizedEv",
+  "kind_recipe": "ldr x19",
+  "nth": 4,
+  "value": "0x140",
+  "win_fn": "0x141953b00",
+  "confidence": "high",
+  "why": "TapComp's BpmLabel (mac 0x138), 7.2.19 (2026-12-14): TapComp::resized 0x141953b00 = slot 39 of TapComp's primary vtable 0x143a34190 (115 instructions identical to 7.2.20's slot 39 0x1419db140): PlayerLayout get 0x141856220 / getLayout, then 'mov rbx,[rdi+0x140]', Label::setFont 0x142b9f690(rbx, font), setBounds 0x142c14060([rdi+0x140], ([rdi+0x40]-0x52)/2, 0x1c, 0x52, 0x17) as mac's [rbx+0x138]."
+ },
+ {
+  "item": "O_tapAuto",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN6djplay16VirtualDeckPanel7TapComp13buttonClickedEPN4juce6ButtonE",
+  "kind_recipe": "ldr x0",
+  "nth": 0,
+  "value": "0x148",
+  "win_fn": "0x141951d40",
+  "confidence": "high",
+  "why": "TapComp's AUTO button (mac 0x140), 7.2.19 (2026-12-14): buttonClicked 0x141953d00 (slot 1 of TapComp's Button::Listener vtable 0x143a34328, subobject +0xf0; identical to 7.2.20's 0x1419db340) 'mov rcx,[rcx+0x58]; cmp rdx,rcx' = whole +0x148; VirtualDeckPanel::autoBpm 0x141951d40 reads it whole: setToggleState([rbx+0x148], 1); the constructor 0x141953260 has 'lea r12,[rdi+0x148]'."
+ },
+ {
+  "item": "O_tapTap",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN6djplay16VirtualDeckPanel7TapComp13buttonClickedEPN4juce6ButtonE",
+  "kind_recipe": "ldr x19",
+  "nth": 1,
+  "value": "0x150",
+  "win_fn": "0x141951d40",
+  "confidence": "high",
+  "why": "TapComp's TAP button (mac 0x148), 7.2.19 (2026-12-14): buttonClicked 0x141953d00 'cmp rdx,[rbx+0x60]' / setToggleState([rbx+0x60]) = whole +0x150 (subobject +0xf0); autoBpm 0x141951d40 setToggleState([rbx+0x150], 0); constructor 'lea r13,[rdi+0x150]'."
+ },
+ {
+  "item": "__ZN4juce5Label20setJustificationTypeENS_13JustificationE",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x142b9f590",
+  "confidence": "high",
+  "why": "linein (7.2.19, 2026-12-14). 0x142b9f590 (.pdata 0x142b9f590-0x142b9f5c9; already the matcher's pairing): 'cmp [rcx+0x220],edx; je ret; mov [rcx+0x220],edx' then internalRepaintUnchecked 0x142c11650 with (0, 0, [rcx+0x40], [rcx+0x44]), true = mac 0x1029968d0 (+0x1f8), and 15 instructions identical to 7.2.20's 0x142c6dee0. TapComp's constructor 0x141953260 calls it with edx 0x24 at 0x1419534a7, where 7.2.20's calls 0x142c6dee0."
+ },
+ {
+  "item": "__ZN6djplay16VirtualDeckPanel7TapComp12onBPMChangedEPKN6rbxfrm10BPMManagerE",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x141954160",
+  "confidence": "high",
+  "why": "linein (7.2.19, 2026-12-14). Slot 2 of TapComp's BPMManager::Listener vtable 0x143a343b8 (RTTI subobject offset 304; slot 1 onTapBpmApplied 0x141954100); not in the primary vtable, so `this` is the subobject (maketable: adj 304). Body identical to 7.2.20's 0x1419db7a0 (45 instructions): getBPMMode 0x142d7d810(manager) == 1 returns, else getCurrentBPM 0x142d7d7c0, BpmLabel [this+0x10] (whole 0x140) setNumberOfDecimal(0) 0x141a63100, setValue(rounded) 0x141a633f0."
+ },
+ {
+  "item": "__ZN6rbxfrm10BPMManager19onAutoBpmCalculatedEv",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x142d7d910",
+  "confidence": "high",
+  "why": "linein (7.2.19, 2026-12-14). Slot 1 of BPMManager's vtable 0x1457db400 for the AutoBPMDetectorUnit::Listener subobject (RTTI offset 352 = 0x160; slot 0 the deleting destructor thunk), in no other vtable: `this` is the subobject (maketable: adj 352). The only match of 7.2.20's 0x142e4c360 bytes: 'cmp dword [rcx+0x18],2; jne ret; mov rdx,[rcx+0x20]' (the detector, whole 0x180), getBPM inlined ([rdx+0x3b0], +0xca, +0x1d8, +0x158), result to [rcx+0x78]."
+ },
+ {
+  "item": "O_compWidth",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZNK4juce9Component15getScreenBoundsEv",
+  "kind_recipe": "win:width",
+  "nth": 0,
+  "value": "0x40",
+  "win_fn": "0x142c145c0",
+  "confidence": "high",
+  "why": "juce::Component's width (bounds +0x38, width +0x40, height +0x44; as mac), 7.2.19 (2026-12-14): getScreenBounds 0x142c145c0 (in the table) starts with the inlined getLocalBounds 'mov eax,[rcx+0x40]; mov [rsp+0x28],eax; mov eax,[rcx+0x44]' (41 instructions identical to 7.2.20's 0x142ce2de0); Label::setJustificationType 0x142b9f590 and TapComp::resized 0x141953b00 read [rcx+0x40] as the width too."
  }
 ]

@@ -142,13 +142,13 @@ PLATENDOOS chip: The chip in rekordbox's bottom bar: hover for the versions, cli
 |---|---|---|
 | `badge` | `1` | `0` switches the mod off, `1` on. Applies after a restart of rekordbox. |
 
-### betterfx <span class="pd-tag">mac</span>
+### betterfx
 
 Mixer effects: Better-sounding versions of rekordbox's filter, EQ, reverb, echo and roll. [More →](/mods/betterfx)
 
 | Option | Default | Meaning |
 |---|---|---|
-| `betterfx` | `1` | `0` switches the mod off, `1` on. Applies after a restart of rekordbox. |
+| `betterfx` | `1` (macOS), `0` (Windows) | `0` switches the mod off, `1` on. Applies after a restart of rekordbox. Off on Windows until it has run on a PC: `1` there to try it. |
 | `betterfx_echo` | `1` | Echo and Pitch Echo. No dips while the tempo changes. (1 on, 0 off) (applies after a restart) |
 | `betterfx_eq` | `1` | EQ and isolator. The same curves, without thumps on fast moves. (1 on, 0 off) (applies after a restart) |
 | `betterfx_filter` | `1` | Color FX Filter. The FLX4's filter knob: a smooth sweep and the full range. (1 on, 0 off) (applies after a restart) |
@@ -223,7 +223,7 @@ DDJ-FLX4: Four decks and stems on a DDJ-FLX4, on SHIFT combinations the controll
 | `flx4_log` | `0` | Log every MIDI message (1 on, 0 off) |
 | `flx4_meterlog` | `0` | Log the level meters (1 on, 0 off) |
 | `flx4_mixer` | *(empty)* | Mixer channels (empty: Follow the decks; fixed: Stay on decks 1 and 2) |
-| `flx4_move` | `1` | SHIFT + the other side's LOAD moves a playing track there. The track playing on the SHIFT side continues on a free deck of the other side without a break; the first deck is unloaded. (1 on, 0 off) (macOS only) |
+| `flx4_move` | `1` (macOS), `0` (Windows) | SHIFT + the other side's LOAD moves a playing track there. The track playing on the SHIFT side continues on a free deck of the other side without a break; the first deck is unloaded. (1 on, 0 off) |
 | `flx4_shift_load` | *(empty)* | SHIFT + LOAD. Unloading a deck from the controller (rekordbox has no unload in its MIDI mapping): a deck that plays a turntable or other input (linein) then plays it again. (empty: Unloads a deck set to play an input, else rekordbox's own; unload: Unloads the deck; rekordbox: rekordbox's own (Related tracks / Browse view)) |
 
 ### fontcache <span class="pd-tag">mac</span>
@@ -264,13 +264,13 @@ Genres: Fills the Genre field from what the music sounds like. [More →](/mods/
 | `genres_on_analyse` | `0` | Fill empty Genre fields when a track is analysed (1 on, 0 off) |
 | `genres_warmup` | `1` | Load the model at launch (1 on, 0 off) |
 
-### idlewake <span class="pd-tag">mac</span>
+### idlewake
 
 Idle work: Less work while nothing plays. [More →](/mods/idlewake)
 
 | Option | Default | Meaning |
 |---|---|---|
-| `idlewake` | `1` | `0` switches the mod off, `1` on. Applies after a restart of rekordbox. |
+| `idlewake` | `1` (macOS), `0` (Windows) | `0` switches the mod off, `1` on. Applies after a restart of rekordbox. Off on Windows until it has run on a PC: `1` there to try it. |
 | `idlewake_check` | `0` | Check the skipped envelope followers (1 on, 0 off) |
 | `idlewake_envelope` | `1` | Rest the envelope followers on silence (1 on, 0 off) |
 | `idlewake_log` | `0` | Log what was left out every 10 seconds (1 on, 0 off) |
@@ -320,6 +320,7 @@ Turntables and other inputs: Play a turntable, a CD player or any audio input th
 | `linein_empty` | `1` | Only while the deck is empty. Loading a track gives the deck back to the track; unloading it brings the input back. Off: the deck always plays its input, and a loaded track stays silent. (1 on, 0 off) |
 | `linein_extra_ms` | `0` | Extra latency. For an input whose audio arrives unevenly. Normally the deck plays about 12 ms behind the input. [ms] |
 | `linein_log` | `0` | Log the inputs every 10 seconds. Per deck: the input's clock against the engine's, the distance kept and the level. (1 on, 0 off) |
+| `linein_loop` | `1` | Loop the input. The DDJ-FLX4's LOOP buttons loop what a deck's input plays, as they loop a track. Uses 32 MB of memory per deck that plays an input. (1 on, 0 off) |
 
 ### midipoll <span class="pd-tag">mac</span>
 
@@ -337,14 +338,14 @@ Sort by several columns: Each click on a column header adds it to the sort. [Mor
 |---|---|---|
 | `multisort` | `1` | `0` switches the mod off, `1` on. Applies after a restart of rekordbox. |
 
-### outputsync <span class="pd-tag">mac</span>
+### outputsync
 
 Speakers and headphones: Lines up speakers and headphones when rekordbox plays to two devices, such as Bluetooth speakers and a controller. [More →](/mods/outputsync)
 
 | Option | Default | Meaning |
 |---|---|---|
-| `outputsync` | `1` | `0` switches the mod off, `1` on. Applies after a restart of rekordbox. |
-| `outputsync_clocks` | `0` | Log the devices' clocks every 30 seconds (1 on, 0 off) |
+| `outputsync` | `1` (macOS), `0` (Windows) | `0` switches the mod off, `1` on. Applies after a restart of rekordbox. Off on Windows until it has run on a PC: `1` there to try it. |
+| `outputsync_clocks` | `0` | Log the devices' clocks every 30 seconds (1 on, 0 off) (macOS only) |
 | `outputsync_lineup` | `1` | Line up speakers and headphones. Delays the quicker device so both sound at the same moment. (1 on, 0 off) |
 | `outputsync_ms` | `auto` | Delay to use. auto: what the devices report. A number: delay the quicker devices by that many milliseconds. |
 | `outputsync_offset` | `0` | Fine-tune. To the right the headphones play later, to the left earlier. [ms] |
@@ -389,13 +390,13 @@ Quicker clicks: What you click shows on screen sooner: a shorter queue of frames
 | `quickframe_playing` | `0` | Also while a deck plays. Quicker clicks, but a frame that is late then shows as a small stutter. (1 on, 0 off) |
 | `quickframe_stopped` | `1` | Show frames at once while nothing plays (1 on, 0 off) |
 
-### relayout <span class="pd-tag">mac</span>
+### relayout
 
 Lighter layout: Menus and Preferences open sooner and resizing is smoother: rekordbox no longer lays out what isn't showing. [More →](/mods/relayout)
 
 | Option | Default | Meaning |
 |---|---|---|
-| `relayout` | `1` | `0` switches the mod off, `1` on. Applies after a restart of rekordbox. |
+| `relayout` | `1` (macOS), `0` (Windows) | `0` switches the mod off, `1` on. Applies after a restart of rekordbox. Off on Windows until it has run on a PC: `1` there to try it. |
 | `relayout_check` | `0` | Check every button image that was kept (1 on, 0 off) |
 | `relayout_hidden` | `1` | Skip panels that aren't showing (1 on, 0 off) |
 | `relayout_log` | `0` | Log each layout pass (1 on, 0 off) |
@@ -490,13 +491,13 @@ Faster reading: Reads a track's audio faster during analysis. [More →](/mods/s
 | `streamio` | `1` | `0` switches the mod off, `1` on. Applies after a restart of rekordbox. |
 | `streamio_phrase` | `1` | Reuse the audio for phrase analysis (1 on, 0 off) |
 
-### syncrate <span class="pd-tag">mac</span>
+### syncrate
 
 Sync rate follows the master: A synced deck that dropped to half or double tempo goes back by itself once the master's tempo allows it. [More →](/mods/syncrate)
 
 | Option | Default | Meaning |
 |---|---|---|
-| `syncrate` | `1` | `0` switches the mod off, `1` on. Applies after a restart of rekordbox. |
+| `syncrate` | `1` (macOS), `0` (Windows) | `0` switches the mod off, `1` on. Applies after a restart of rekordbox. Off on Windows until it has run on a PC: `1` there to try it. |
 
 ### tfpool
 

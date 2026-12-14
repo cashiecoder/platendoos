@@ -19,7 +19,7 @@ EXTRA = {
     'audiomem_fx': '`0` switches one part off: pinning the FX history buffers (restart).',
     'audiomem_lazy': "`0` switches one part off: deck loads that don't clear the new buffers on the main thread (restart).",
     'autocue_claude_path': "the claude program, if it isn't found by itself",
-    'tfpool_warmup': "`0` skips loading and running rekordbox's beat model once at launch (macOS)",
+    'tfpool_warmup': "`0` skips loading and running rekordbox's beat model once at launch",
 }
 # Public summaries where the template's (from the README) still speaks of the full edition.
 PUBLIC_SUMMARY = {
@@ -86,7 +86,7 @@ def tables(edition, var):
                 default = '`1`'
                 if dm and dw and dm[0] != dw[0]: default = f'`{dm[0]}` (macOS), `{dw[0]}` (Windows)'
                 elif (dm or dw)[0] != '1': default = f'`{(dm or dw)[0]}`'
-                note = ' Off on Windows until it has been run on more PCs: `1` there to try it.' if dw and dw[0] == '0' else ''
+                note = ' Off on Windows until it has run on a PC: `1` there to try it.' if dw and dw[0] == '0' else ''
                 out.append(f'| `{k}` | {default} | `0` switches the mod off, `1` on. Applies after a restart of rekordbox.{note} |')
                 continue
             dm, dw = mo.get(k), wo.get(k)

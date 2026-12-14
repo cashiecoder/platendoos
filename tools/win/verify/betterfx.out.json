@@ -1,0 +1,278 @@
+[
+ {
+  "item": "__ZN23ColorFxFilterDjm900NXS221processEffectConcreteEPfS0_i",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x142dee4e0",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): ColorFxFilterDjm900NXS2::processEffectConcrete 0x142dee4e0 is slot 25 (+0xc8) of the class's RTTI vtable (rva 57e47a8, the table's __ZTV23ColorFxFilterDjm900NXS2+0x10), the same slot as 7.2.20's rva 2eb3720; 983 instructions in both, the same code apart from this class's fields after +0x2e0, which sit 0x10 lower in 7.2.19 (block-size check [r15+0x380], 7.2.20 0x390; the four double buffers 0x388..0x3a0, 7.2.20 0x398..0x3b0; object size 0x3c0 in the deleting destructor rva 11379a0, slot 0, 7.2.20 0x3d0). The matcher pairs it with mac 7.2.19's processEffectConcrete, whose x86 code reads the same offsets (0x380, 0x260, 0x2e0, 0x3b4, call [rax+0x40]). 7.2.20: rva 2eb3720, slot 25 (+0xc8) of the vtable (mac +0xd0); starts 'cmp dword [r15+0x390],ecx' (block size), then the knobs' getters [rax+0x40]."
+ },
+ {
+  "item": "__ZN23ColorFxFilterDjm900NXS221processEffectConcreteEPfS0_i",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN23ColorFxFilterDjm900NXS221processEffectConcreteEPfS0_i",
+  "kind_recipe": "add x22",
+  "nth": 0,
+  "win_fn": "0x142dee4e0",
+  "value": "0x260",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): ColorFxFilterDjm900NXS2::processEffectConcrete 0x142dee4e0 is slot 25 (+0xc8) of the class's RTTI vtable (rva 57e47a8, the table's __ZTV23ColorFxFilterDjm900NXS2+0x10), the same slot as 7.2.20's rva 2eb3720; 983 instructions in both, the same code apart from this class's fields after +0x2e0, which sit 0x10 lower in 7.2.19 (block-size check [r15+0x380], 7.2.20 0x390; the four double buffers 0x388..0x3a0, 7.2.20 0x398..0x3b0; object size 0x3c0 in the deleting destructor rva 11379a0, slot 0, 7.2.20 0x3d0). The matcher pairs it with mac 7.2.19's processEffectConcrete, whose x86 code reads the same offsets (0x380, 0x260, 0x2e0, 0x3b4, call [rax+0x40]). This field: the filter knob's LinearParameter, 'lea rcx,[r15+0x260]; mov rax,[rcx]; lea rdx,[rsp+0x30]; call [rax+0x40]' at 0x142deea66, unchanged from 7.2.20 (rva 2eb3ca6; 7.3.0 0x480)."
+ },
+ {
+  "item": "__ZN23ColorFxFilterDjm900NXS221processEffectConcreteEPfS0_i",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN23ColorFxFilterDjm900NXS221processEffectConcreteEPfS0_i",
+  "kind_recipe": "add x22",
+  "nth": 1,
+  "win_fn": "0x142dee4e0",
+  "value": "0x2e0",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): ColorFxFilterDjm900NXS2::processEffectConcrete 0x142dee4e0 is slot 25 (+0xc8) of the class's RTTI vtable (rva 57e47a8, the table's __ZTV23ColorFxFilterDjm900NXS2+0x10), the same slot as 7.2.20's rva 2eb3720; 983 instructions in both, the same code apart from this class's fields after +0x2e0, which sit 0x10 lower in 7.2.19 (block-size check [r15+0x380], 7.2.20 0x390; the four double buffers 0x388..0x3a0, 7.2.20 0x398..0x3b0; object size 0x3c0 in the deleting destructor rva 11379a0, slot 0, 7.2.20 0x3d0). The matcher pairs it with mac 7.2.19's processEffectConcrete, whose x86 code reads the same offsets (0x380, 0x260, 0x2e0, 0x3b4, call [rax+0x40]). This field: the PARAMETER knob's LinearParameter, the second such call, 'lea rcx,[r15+0x2e0]; mov rax,[rcx]; call [rax+0x40]' at 0x142deeaf1 (7.2.20 0x2e8 at rva 2eb3d31, 7.3.0 0x508): 0x80 after the knob as on mac 7.2.19, where 7.2.20 has 0x88."
+ },
+ {
+  "item": "__ZN23ColorFxFilterDjm900NXS221processEffectConcreteEPfS0_i",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN23ColorFxFilterDjm900NXS221processEffectConcreteEPfS0_i",
+  "kind_recipe": "ldr x8",
+  "nth": 0,
+  "win_fn": "0x142dee4e0",
+  "value": "0x40",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): ColorFxFilterDjm900NXS2::processEffectConcrete 0x142dee4e0 is slot 25 (+0xc8) of the class's RTTI vtable (rva 57e47a8, the table's __ZTV23ColorFxFilterDjm900NXS2+0x10), the same slot as 7.2.20's rva 2eb3720; 983 instructions in both, the same code apart from this class's fields after +0x2e0, which sit 0x10 lower in 7.2.19 (block-size check [r15+0x380], 7.2.20 0x390; the four double buffers 0x388..0x3a0, 7.2.20 0x398..0x3b0; object size 0x3c0 in the deleting destructor rva 11379a0, slot 0, 7.2.20 0x3d0). The matcher pairs it with mac 7.2.19's processEffectConcrete, whose x86 code reads the same offsets (0x380, 0x260, 0x2e0, 0x3b4, call [rax+0x40]). This field: the LinearParameter getter's vtable offset, 'call qword [rax+0x40]' with the float out pointer in rdx, at 0x142deea78 and 0x142deeb00, as in 7.2.20."
+ },
+ {
+  "item": "__ZN23ColorFxFilterDjm900NXS221processEffectConcreteEPfS0_i",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN23ColorFxFilterDjm900NXS221processEffectConcreteEPfS0_i",
+  "kind_recipe": "ldr x22",
+  "nth": 14,
+  "win_fn": "0x142dee4e0",
+  "value": "0x3b4",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): ColorFxFilterDjm900NXS2::processEffectConcrete 0x142dee4e0 is slot 25 (+0xc8) of the class's RTTI vtable (rva 57e47a8, the table's __ZTV23ColorFxFilterDjm900NXS2+0x10), the same slot as 7.2.20's rva 2eb3720; 983 instructions in both, the same code apart from this class's fields after +0x2e0, which sit 0x10 lower in 7.2.19 (block-size check [r15+0x380], 7.2.20 0x390; the four double buffers 0x388..0x3a0, 7.2.20 0x398..0x3b0; object size 0x3c0 in the deleting destructor rva 11379a0, slot 0, 7.2.20 0x3d0). The matcher pairs it with mac 7.2.19's processEffectConcrete, whose x86 code reads the same offsets (0x380, 0x260, 0x2e0, 0x3b4, call [rax+0x40]). This field: the on flag, 'cmp byte [r15+0x3b4],0' at 0x142deec2f before the gain targets (7.2.20 0x3c4 at rva 2eb3e6f; 7.3.0 0x5e4); onCalledTurnOn sets it. Same distance from the knob as mac 7.2.19 (0x154)."
+ },
+ {
+  "item": "__ZN10EffectBase15setSamplingRateEi",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN10EffectBase15setSamplingRateEi",
+  "kind_recipe": "ldr x0",
+  "nth": 0,
+  "win_fn": "0x142dbb7b0",
+  "value": "0xa0",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): EffectBase::setSamplingRate 0x142dbb7b0 is slot 2 of EffectBase's vtable (rva 57dffe0) and of ColorFxFilterDjm900NXS2's (not overridden); 193 instructions, identical to 7.2.20's rva 2e8b770: 'mov ebx,edx; mov rdi,rcx; cmp edx,[rcx+0xa0]', then the int rate stored at +0xa0. 7.2.20 / 7.3.0: the same offset."
+ },
+ {
+  "item": "__ZN13EqualizerNXS212processBlockERN4juce11AudioBufferIfEEii",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x142ec6730",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): slot 2 of EqualizerNXS2's vtable (rva 57f0b98, 11 slots as in 7.2.20); 182 instructions, identical to 7.2.20's rva 2f78480 apart from the three MID table addresses (below); r8d start, r9d count, the buffer to Filter::process 0x142e76bc0 (identical to 7.2.20's rva 2f2ea40: numChannels at +0, channel pointers at +0x10). 7.2.20: rva 2f78480, slot 2 (MSVC put the two overloads in reverse order)."
+ },
+ {
+  "item": "__ZN13EqualizerNXS212processBlockEPfS0_i",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x142ec5c60",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): slot 1 of EqualizerNXS2's vtable (rva 57f0b98); 593 instructions, identical to 7.2.20's rva 2f779b0 apart from the MID table addresses (rdx, r8 the channels, r9d the count). 7.2.20: rva 2f779b0, slot 1: the overloads in reverse order."
+ },
+ {
+  "item": "__ZN13EqualizerNXS212setParameterEjf",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN13EqualizerNXS212setParameterEjf",
+  "kind_recipe": "str",
+  "nth": 0,
+  "win_fn": "0x142ec5c20",
+  "value": "0x20",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): EqualizerNXS2::setParameter 0x142ec5c20 (slot 3), 19 instructions identical to 7.2.20's rva 2f77970: band 0 -> 'vmovss [rcx+0x20],xmm2; mov byte [rcx+0x28],1'. 7.2.20 / 7.3.0: the same."
+ },
+ {
+  "item": "__ZN13EqualizerNXS212setParameterEjf",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN13EqualizerNXS212setParameterEjf",
+  "kind_recipe": "str",
+  "nth": 4,
+  "win_fn": "0x142ec5c20",
+  "value": "0x2c",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): EqualizerNXS2::setParameter 0x142ec5c20 (slot 3), identical to 7.2.20's rva 2f77970: band 1 -> 'vmovss [rcx+0x2c],xmm2; mov byte [rcx+0x34],1'. 7.2.20 / 7.3.0: the same."
+ },
+ {
+  "item": "__ZN13EqualizerNXS212setParameterEjf",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN13EqualizerNXS212setParameterEjf",
+  "kind_recipe": "str",
+  "nth": 2,
+  "win_fn": "0x142ec5c20",
+  "value": "0x38",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): EqualizerNXS2::setParameter 0x142ec5c20 (slot 3), identical to 7.2.20's rva 2f77970: band 2 -> 'vmovss [rcx+0x38],xmm2; mov byte [rcx+0x40],dl'. 7.2.20 / 7.3.0: the same."
+ },
+ {
+  "item": "__ZN13EqualizerNXS210initializeEv",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN13EqualizerNXS210initializeEv",
+  "kind_recipe": "ldr",
+  "nth": 0,
+  "win_fn": "0x142ec7440",
+  "value": "0x8",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): EqualizerNXS2::initialize 0x142ec7440 (slots 8 and 9, rva 2ec5b90 / 2ec5b80, are 'jmp' to it), 98 instructions identical to 7.2.20's rva 2f79190 apart from the MID table addresses: rate 'vmovsd xmm1,[rcx+8]', then Filter::initialize (rva 2e78b20) on [rbx+0x48], [rbx+0x50], [rbx+0x58], followed by make_eq_high_shelving (rva 2e76740) / make_eq_peaking (rva 2e766a0) / make_eq_low_shelving (rva 2e76610), as in 7.2.20 and on mac. This field: the double sample rate at +0x8. 7.2.20: the same."
+ },
+ {
+  "item": "__ZN13EqualizerNXS210initializeEv",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN13EqualizerNXS210initializeEv",
+  "kind_recipe": "ldr",
+  "nth": 2,
+  "win_fn": "0x142ec7440",
+  "value": "0x48",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): EqualizerNXS2::initialize 0x142ec7440 (slots 8 and 9, rva 2ec5b90 / 2ec5b80, are 'jmp' to it), 98 instructions identical to 7.2.20's rva 2f79190 apart from the MID table addresses: rate 'vmovsd xmm1,[rcx+8]', then Filter::initialize (rva 2e78b20) on [rbx+0x48], [rbx+0x50], [rbx+0x58], followed by make_eq_high_shelving (rva 2e76740) / make_eq_peaking (rva 2e766a0) / make_eq_low_shelving (rva 2e76610), as in 7.2.20 and on mac. This field: the HI Filter* at +0x48. 7.2.20: the same."
+ },
+ {
+  "item": "__ZN13EqualizerNXS210initializeEv",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN13EqualizerNXS210initializeEv",
+  "kind_recipe": "ldr",
+  "nth": 7,
+  "win_fn": "0x142ec7440",
+  "value": "0x50",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): EqualizerNXS2::initialize 0x142ec7440 (slots 8 and 9, rva 2ec5b90 / 2ec5b80, are 'jmp' to it), 98 instructions identical to 7.2.20's rva 2f79190 apart from the MID table addresses: rate 'vmovsd xmm1,[rcx+8]', then Filter::initialize (rva 2e78b20) on [rbx+0x48], [rbx+0x50], [rbx+0x58], followed by make_eq_high_shelving (rva 2e76740) / make_eq_peaking (rva 2e766a0) / make_eq_low_shelving (rva 2e76610), as in 7.2.20 and on mac. This field: the MID Filter* at +0x50. 7.2.20: the same."
+ },
+ {
+  "item": "__ZN13EqualizerNXS210initializeEv",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN13EqualizerNXS210initializeEv",
+  "kind_recipe": "ldr",
+  "nth": 16,
+  "win_fn": "0x142ec7440",
+  "value": "0x58",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): EqualizerNXS2::initialize 0x142ec7440 (slots 8 and 9, rva 2ec5b90 / 2ec5b80, are 'jmp' to it), 98 instructions identical to 7.2.20's rva 2f79190 apart from the MID table addresses: rate 'vmovsd xmm1,[rcx+8]', then Filter::initialize (rva 2e78b20) on [rbx+0x48], [rbx+0x50], [rbx+0x58], followed by make_eq_high_shelving (rva 2e76740) / make_eq_peaking (rva 2e766a0) / make_eq_low_shelving (rva 2e76610), as in 7.2.20 and on mac. This field: the LOW Filter* at +0x58. 7.2.20: the same."
+ },
+ {
+  "item": "__ZN6Filter15make_eq_peakingEdd",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN6Filter15make_eq_peakingEdd",
+  "kind_recipe": "str",
+  "nth": 1,
+  "win_fn": "0x142e769a0",
+  "value": "0x60",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): make_eq_peaking is rva 2e766a0 (37 instructions, identical to 7.2.20's rva 2f2e520; called by EqualizerNXS2::initialize with Q / dB from the MID tables); its coefficients are written by 0x142e769a0 (64 instructions, identical to 7.2.20's rva 2f2e820): 'vmovsd [rcx+0x40]' / +0x48 / +0x50 / +0x58 / '[rcx+0x60]', then 'mov byte [rcx+0xf8],1'. Filter::process 0x142e76bc0 (identical to 7.2.20's rva 2f2ea40) reads them back ('vmovups ymm0,[rcx+0x40]; vmovsd xmm1,[rcx+0x60]'). 7.2.20 / 7.3.0: the same."
+ },
+ {
+  "item": "__ZN13EqualizerNXS213mp_s_vr_eqtblE",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x14573b080",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): MSVC folded mac's pointer variable into the array; EqualizerNXS2::initialize 0x142ec7440 and both processBlocks (0x142ec5c60 twice, 0x142ec6730 twice) index it as 'lea rdx,[image base]; cdqe; movsx rcx,word [rdx+rax*2+0x573b080]; vmovss xmm2,[rdx+rcx*4+0x573a120]; vmovss xmm1,[rdx+rcx*4+0x573ba30]' (7.2.20: +0x57ea500 / +0x57e95a0 / +0x57eaea0, the same instructions). This one: the knob -> index int16 array, image base + 0x573b080. All three MID arrays: 7.2.19, 7.2.20 and 7.3.0 hold the same bytes (mp_s_vr_eqtbl 256 int16 = 0x200 bytes, indexes 0..487; mp_mid_LowQ_eqtbl and mp_mid_Gain_eqtbl 488 floats = 0x7a0 bytes each), and each occurs once in mac 7.2.19's x86 slice. 7.2.20: rva 57ea500."
+ },
+ {
+  "item": "__ZN13EqualizerNXS217mp_mid_LowQ_eqtblE",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x14573ba30",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): MSVC folded mac's pointer variable into the array; EqualizerNXS2::initialize 0x142ec7440 and both processBlocks (0x142ec5c60 twice, 0x142ec6730 twice) index it as 'lea rdx,[image base]; cdqe; movsx rcx,word [rdx+rax*2+0x573b080]; vmovss xmm2,[rdx+rcx*4+0x573a120]; vmovss xmm1,[rdx+rcx*4+0x573ba30]' (7.2.20: +0x57ea500 / +0x57e95a0 / +0x57eaea0, the same instructions). This one: the MID Q float array (into xmm1 for make_eq_peaking), image base + 0x573ba30. All three MID arrays: 7.2.19, 7.2.20 and 7.3.0 hold the same bytes (mp_s_vr_eqtbl 256 int16 = 0x200 bytes, indexes 0..487; mp_mid_LowQ_eqtbl and mp_mid_Gain_eqtbl 488 floats = 0x7a0 bytes each), and each occurs once in mac 7.2.19's x86 slice. 7.2.20: rva 57eaea0."
+ },
+ {
+  "item": "__ZN13EqualizerNXS217mp_mid_Gain_eqtblE",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x14573a120",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): MSVC folded mac's pointer variable into the array; EqualizerNXS2::initialize 0x142ec7440 and both processBlocks (0x142ec5c60 twice, 0x142ec6730 twice) index it as 'lea rdx,[image base]; cdqe; movsx rcx,word [rdx+rax*2+0x573b080]; vmovss xmm2,[rdx+rcx*4+0x573a120]; vmovss xmm1,[rdx+rcx*4+0x573ba30]' (7.2.20: +0x57ea500 / +0x57e95a0 / +0x57eaea0, the same instructions). This one: the MID dB float array (into xmm2), image base + 0x573a120. All three MID arrays: 7.2.19, 7.2.20 and 7.3.0 hold the same bytes (mp_s_vr_eqtbl 256 int16 = 0x200 bytes, indexes 0..487; mp_mid_LowQ_eqtbl and mp_mid_Gain_eqtbl 488 floats = 0x7a0 bytes each), and each occurs once in mac 7.2.19's x86 slice. 7.2.20: rva 57e95a0."
+ },
+ {
+  "item": "__ZN8Isolator12processBlockERN4juce11AudioBufferIfEEii",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x142ec8890",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): slot 2 of Isolator's vtable (rva 57f0c58, 11 slots as in 7.2.20); 262 instructions, identical to 7.2.20's rva 2f7a5e0 apart from the curve's rip-relative address ('lea r9,[rip+..]' -> 0x14573d300; 7.2.20 rva 57ec590). 7.2.20: rva 2f7a5e0, slot 2."
+ },
+ {
+  "item": "__ZN8Isolator12processBlockEPfS0_i",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x142ec85f0",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): slot 1 of Isolator's vtable (rva 57f0c58); 159 instructions, identical to 7.2.20's rva 2f7a340 apart from the curve's rip-relative address ('lea r8,[rip+..]' -> 0x14573d300). 7.2.20: rva 2f7a340, slot 1."
+ },
+ {
+  "item": "__ZN8Isolator12setParameterEjf",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN8Isolator12setParameterEjf",
+  "kind_recipe": "str",
+  "nth": 0,
+  "win_fn": "0x142ec7d70",
+  "value": "0x20",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): Isolator::setParameter 0x142ec7d70 (slot 3), 31 instructions identical to 7.2.20's rva 2f79ac0: band 0 -> roundToInt (rva f177a0, 7.2.20 rva f35470) into 'mov dword [rbx+0x20],eax'. 7.2.20 / 7.3.0: the same."
+ },
+ {
+  "item": "__ZN8Isolator12setParameterEjf",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN8Isolator12setParameterEjf",
+  "kind_recipe": "str",
+  "nth": 2,
+  "win_fn": "0x142ec7d70",
+  "value": "0x24",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): Isolator::setParameter 0x142ec7d70 (slot 3), identical to 7.2.20's rva 2f79ac0: band 1 -> 'mov dword [rbx+0x24],eax'. 7.2.20 / 7.3.0: the same."
+ },
+ {
+  "item": "__ZN8Isolator12setParameterEjf",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN8Isolator12setParameterEjf",
+  "kind_recipe": "str",
+  "nth": 1,
+  "win_fn": "0x142ec7d70",
+  "value": "0x28",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): Isolator::setParameter 0x142ec7d70 (slot 3), identical to 7.2.20's rva 2f79ac0: band 2 -> 'mov dword [rbx+0x28],eax'. 7.2.20 / 7.3.0: the same."
+ },
+ {
+  "item": "__ZN8Isolator10initializeEv",
+  "kind": "offset",
+  "verdict": "ok",
+  "fn": "__ZN8Isolator10initializeEv",
+  "kind_recipe": "ldr",
+  "nth": 1,
+  "win_fn": "0x142ec8dc0",
+  "value": "0x8",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): Isolator::initialize 0x142ec8dc0 (the matcher's pair for mac 7.2.19's Isolator::initialize, whose x86 code reads rate [rbx+8] into each Filter::initialize on +0x30/+0x40/+0x50/+0x60); 182 instructions, identical to 7.2.20's rva 2f7ab10: 'vmovsd xmm1,[rcx+8]' / '[rdi+8]' before each Filter::initialize (rva 2e78b20). 7.2.20 / 7.3.0: the same."
+ },
+ {
+  "item": "__ZN8Isolator9mpCurveAdE",
+  "kind": "sym",
+  "verdict": "ok",
+  "win": "0x14573d300",
+  "confidence": "high",
+  "why": "7.2.19 (6A97B2E4), checked 2026-12-14 by comparing the 7.2.19 and 7.2.20 disassembly instruction by instruction (rip-relative and call targets masked): MSVC folded mac's pointer variable into the 256-float array, indexed directly by both processBlocks ('lea r8,[rip+..]' at 0x142ec861e and 'lea r9,[rip+..]' at 0x142ec88d6 / 0x142ec8a55 -> 0x14573d300; then movsxd rax,[rcx+0x20]; vmovss xmm0,[r8+rax*4]). The 1024 bytes equal 7.2.20's (rva 57ec590) and 7.3.0's (rva 59243c0) and occur in mac 7.2.19's x86 slice (0.0 .. 1.0 at index 127..129 .. 1.995 at 255)."
+ }
+]

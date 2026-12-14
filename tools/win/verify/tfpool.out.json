@@ -1,0 +1,13 @@
+[
+ {
+  "item": "tf_madmom",
+  "kind": "hook",
+  "verdict": "ok",
+  "sites": [
+   "0x14129470c"
+  ],
+  "target": "0x141293f70",
+  "confidence": "high",
+  "why": "tfpool's warm-up (7.2.19, 2026-12-14). The only call of madmom::analyze(String, String, float*, float*, int, long long, bool) 0x141293f70 (the table's, v2.out.json) in the whole exe is the E8 at 0x14129470c in its json overload 0x141294100 (.pdata 0x141294100-0x141295b38), whose 1645 instructions are identical to 7.2.20's 0x141318970 (rip-relative and call targets masked); madmom::analyze itself is identical to 7.2.20's 0x1413187e0 (113 instructions). The argument setup is the one the mod's C hook and its own call assume: two juce::String copy constructors (0x142a6e660 = the table's __ZN4juce6StringC1ERKS0_) into [rbp+0x20] / [rbp+0x28], 'mov byte [rsp+0x38],r14b' (the flag), 'mov [rsp+0x30],rcx' (the frame count, 64-bit), 'mov [rsp+0x28],r12d' (the rate), 'mov [rsp+0x20],rbx' (R), 'mov r9,rdi' (L), 'mov r8,rsi' / 'mov rdx,rax' (the two String copies by address), 'lea rcx,[rsp+0x50]' (the result), then 'cmp r12d,0xac44' (44100) as in 7.2.20. Earlier notes: v2.out.json: madmom::analyze 0x141293f70 is called from the json overload 0x141294100. In 7.2.20 the site is 0x141318f7c -> 0x1413187e0, 7.3.0 0x1413420ac -> 0x141341910 (tools/win/verify/rekordbox-<build>.add): after two juce::String copy constructors into [rbp+0x20] / [rbp+0x28], 'mov byte [rsp+0x38],r14b; ... mov [rsp+0x20],rbx; mov r9,rdi; mov r8,rsi; mov rdx,rax; lea rcx,[rsp+0x50]; call madmom::analyze', then 'cmp r12d,0xac44'. Look for the same call in 7.2.19's json overload"
+ }
+]

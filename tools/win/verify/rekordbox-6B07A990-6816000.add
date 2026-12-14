@@ -2,8 +2,10 @@ build 6B07A990-6816000
 # rekordbox 7.3.0 (Windows, 7.3.0.0379): what its code changed since 7.2.19 where patcher/retable.h can't find it
 # from 7.2.19's signatures, or found it wrong. Each line was checked on 2026-12-03 by disassembling 7.2.20 and 7.3.0
 # side by side (same instructions with addresses masked, unless a line says otherwise); the scanner's other
-# function names were compared the same way (all 418 the same code or explained). tools/win/addtable.py merges these
-# lines into the scanned table (see its header for the command). Addresses are rvas, as in every table.
+# function names were compared the same way (all 418 the same code or explained). The 8 lines of 0.9.1's ports at the
+# end are here because no signature can carry them (checked by disassembly 2026-12-13, not run on a PC; in 7.2.19 on
+# 2026-12-14). tools/win/addtable.py merges these lines into the scanned table (see its header for the command).
+# Addresses are rvas, as in every table.
 
 # analyzer. DatabaseMediator::analyzeCollectionLoad (7.2.20: 2018060) is 2063fb0: the same code, one call less (a
 # free MSVC no longer makes) and other registers, so its loose prologue line can't tell it from 24fdb30, which has
@@ -60,3 +62,49 @@ off __ZTVN9streaming7spotify7ServiceE|vt:__ZN9streaming7spotify7Service13request
 # is 2ef3b40 (7.2.20: 2e0ec70, the same code: uri at +0x228, model at +0x230); the other seven callers are hooked or
 # were not hooked in 7.2.20 either (2e9e650 = 7.2.20's 2db96b0).
 hook stem_sep4 call 2ef3b71 2e8f630
+
+# The Windows ports of 0.9.1 (linein's input tempo and its deck display with the two load checks, bettergrid's
+# collection BPM, tfpool's warm-up, betterfx's filter / EQ / isolator, idlewake, relayout, outputsync; in the full
+# edition one more line, below): their 99 lines (100) were here from 2026-12-12/13, checked by
+# disassembly against the macOS 7.3.0 x86_64 code and against 7.2.20 (the same instructions with addresses masked;
+# see that build's .add for what they do). Since 2026-12-14 they are verified in 7.2.19 too (tools/win/verify/
+# {linein,bettergrid,tfpool,betterfx,idlewake,relayout,outputsync}.out.json) and the scanner finds 91 of them here (92
+# in the full edition) from 7.2.19's signatures, each with the value checked by hand: those lines went. The 8 below
+# stay, because the signatures can't carry them (the reasons are in 7.2.20's .add). This build's addresses, for a
+# reader comparing a newer build:
+# - linein's input tempo: getInputThruBPMManager 2f29590 (its one caller TapComp's constructor at 1a245f9); the
+#   BPMManager's detector +0x180 (prepareToPlay 2f31c40, onAutoBpmCalculated 2f31230); AutoBPMDetectorUnit::getBPM
+#   2ea7ca0, the same 39 bytes as 7.2.20's, next to processBlock 2ea74e0 and prepareToPlay 2ea7810, nothing calls it;
+#   the player unit's input buffer +0x220 (processBlock 2f56f00).
+# - linein's deck display: setExternalInput 1a22a20, updateAudioState 1a17610 (state +0x688, INPUT THROUGH +0x670),
+#   isExternalInput 1a22b30, TapComp's constructor 1a240b0, onBPMChanged 1a24fb0, setJustificationType 2d52e60,
+#   getScreenBounds 2dc7d80; the load checks: PlayerComponent::isExternalInput 19c9160, called by loadSongFile at
+#   271a5da and handleMessageDragAndDrop at 26e4e55.
+# - bettergrid: rekordboxDBController::modTrackBpm 22810c0, slot 148 of the primary vtable 3f1a090 (7.3.0 added 8
+#   slots before it; 7.2.20 slot 140); mainDBController 20f82f0.
+# - tfpool: the one call of madmom::analyze 1341910 is in its json overload 1341aa0-13434d8.
+# - betterfx: ColorFxFilterDjm900NXS2::processEffectConcrete 2f96980 (slot 25 of 59e23f8): knob +0x480, PARAMETER
+#   +0x508, on flag +0x5e4, exactly mac 7.3.0's (the class grew by 0x220 in 7.3.0 on both). EqualizerNXS2's vtable
+#   59ee7d8 (processBlocks 305a580 / 305b050, initialize 305bd60), Isolator's 59ee898 (305cf10 / 305d1b0, the curve
+#   array 59243c0).
+#   The three lines below: EqualizerNXS2::setParameter 305a540 (+0x20 / +0x2c / +0x38), the same leaf as 7.2.20's.
+off __ZN13EqualizerNXS212setParameterEjf|str|0 20
+off __ZN13EqualizerNXS212setParameterEjf|str|4 2c
+off __ZN13EqualizerNXS212setParameterEjf|str|2 38
+# The MID tables as arrays (initialize: knob [base+0x5922240], Q [base+0x5922be0], dB [base+0x59212d0]); equal to mac's.
+addr __ZN13EqualizerNXS213mp_s_vr_eqtblE 5922240
+addr __ZN13EqualizerNXS217mp_mid_LowQ_eqtblE 5922be0
+addr __ZN13EqualizerNXS217mp_mid_Gain_eqtblE 59212d0
+# - idlewake: MidiOutputHelper::run 263f4b0 waits at 263f53b on WaitableEvent::wait(double) 2bf7fa0; the meter's timer
+#   function 1b42880 (its tail jump to startTimer at 1b428d3); EnvelopeGeneratorArray's vtable 59eb6f0, slot 2
+#   processBlock 300d490, createEnvelope 3055c70, getAverage 3055c40.
+#   The line below: getEnvelopePtr, the same 8-byte leaf as 7.2.20's, right before createEnvelope.
+addr __ZNK17EnvelopeGenerator14getEnvelopePtrEv 3055c60
+# - relayout: Component's vtable 59afe78 with visibilityChanged, lookAndFeelChanged 2dc41f0, paint 2dc4e00, resized
+#   2dc3a60 at the same slots as 7.2.20's; the seven panels' slots as there.
+#   The line below: Component::visibilityChanged, the lone 'ret 0' at slot +0x60.
+addr __ZN4juce9Component17visibilityChangedEv 2dc8e30
+# - outputsync (Windows-only classes): isCombinerTarget 2537f40, setMixDeviceSetup 1ea2a10, setAudioDeviceSetup
+#   2e1cd70, addDevice 108ea50 (DeviceWrapper vptr 59c9170), DeviceWrapper::audioDeviceIOCallbackWithContext 1092e30
+#   (slot 1), the combiner's getOutputLatencyInSamples 10901b0 (slot 20 of 59c9968).
+
