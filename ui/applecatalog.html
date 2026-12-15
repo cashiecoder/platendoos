@@ -1,0 +1,68 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Apple catalog</title>
+<link rel="stylesheet" href="common.css">
+<style>
+body { padding:16px; box-sizing:border-box; }
+#app { height:100%; display:flex; flex-direction:column; gap:10px; }
+form, #actions { display:flex; align-items:center; gap:8px; }
+#term { flex:1; min-width:0; }
+#store { width:65px; }
+#notice { color:var(--fg2); }
+#status { min-height:2em; white-space:pre-wrap; overflow-wrap:anywhere; }
+#results { overflow:auto; flex:1; min-height:0; }
+table { width:100%; border-collapse:collapse; text-align:left; }
+th,td { padding:7px; border-bottom:1px solid var(--line); }
+th { position:sticky; top:0; background:var(--bg); }
+tr.selected { background:rgba(10,132,255,.22); }
+td button { white-space:nowrap; }
+</style></head><body>
+<div id="app">
+<strong>Apple catalog · licensed local tracks</strong>
+<div id="notice">Search Apple’s iTunes song catalog for metadata. Audio is supplied only by a separate provider licensed for local DJ use. Apple Music streaming is not used.</div>
+<form id="search"><input id="term" maxlength="160" placeholder="Search tracks, artists or albums" aria-label="Search tracks" required>
+<input id="store" value="us" maxlength="2" pattern="[A-Za-z]{2}" aria-label="Storefront country code" required>
+<button id="go" class="primary" type="submit">Search</button></form>
+<div id="provider" role="status"></div>
+<div id="results"><table><thead><tr><th>Track</th><th>Artist</th><th>Album</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="status" role="status" aria-live="polite"></div>
+<div id="actions"><button id="reveal" disabled>Show MP3</button><label for="deck">Deck</label>
+<select id="deck"></select><button id="load" class="primary" disabled>Load local track</button></div>
+</div>
+<script src="common.js"></script><script>
+const el = id => document.getElementById(id);
+let state = {};
+el('search').addEventListener('submit', e => {
+  e.preventDefault();
+  rbm.send({cmd:'search', term:el('term').value.trim(), store:el('store').value.toLowerCase()});
+});
+el('reveal').onclick = () => rbm.send({cmd:'reveal'});
+el('load').onclick = () => rbm.send({cmd:'load', deck:el('deck').value});
+rbm.onState = s => {
+  state = s;
+  el('go').disabled = !!s.busy;
+  el('provider').textContent = s.provider ? 'Licensed download provider available' : 'Download provider not configured — browsing only';
+  el('status').textContent = s.status || '';
+  el('reveal').disabled = !s.ready || !!s.busy;
+  el('load').disabled = !s.ready || !!s.busy || !s.decks;
+  const selected = el('deck').value;
+  el('deck').replaceChildren();
+  for(let i=0;i<s.decks;i++) {
+    const o=document.createElement('option'); o.value=String(i); o.textContent=String(i+1); el('deck').append(o);
+  }
+  if (Array.from(el('deck').options).some(o=>o.value===selected)) el('deck').value=selected;
+  el('rows').replaceChildren();
+  for(const t of s.tracks || []) {
+    const tr=document.createElement('tr');
+    if(t.id===s.selected) tr.className='selected';
+    for(const v of [t.title,t.artist,t.album]) {
+      const td=document.createElement('td'); td.textContent=v; tr.append(td);
+    }
+    const td=document.createElement('td'), b=document.createElement('button');
+    b.textContent='Get licensed MP3';
+    b.disabled=!!s.busy || !s.provider;
+    b.onclick=()=>rbm.send({cmd:'acquire', id:t.id});
+    td.append(b);tr.append(td);el('rows').append(tr);
+  }
+};
+rbm.send({cmd:'ready'});
+</script></body></html>
