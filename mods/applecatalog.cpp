@@ -97,14 +97,21 @@ void search(const std::string& term, const std::string& store) {
 // Runs on a worker. No download URL, filename or filesystem path is accepted from the web view.
 // The provider returns independently licensed bytes. Stable, content-addressed files are kept outside
 // the disposable cache so a collection entry does not break when a cache is cleared.
-void acquire(const std::string& id) {
+void load(const std::string& deck);
+void acquire(const std::string& id, const std::string& deck) {
+    if (deck.size() != 1 || deck[0] < '0' || deck[0] > '9') return;
+    int ch = deck[0] - '0';
+    if (ch >= deckCount() || deckPlaying(ch) || deckLoading(ch)) {
+        status = "Choose an idle deck before requesting a track."; refresh(); return;
+    }
+    std::string previous = deckPath(ch);
     auto it = std::find_if(tracks.begin(), tracks.end(), [&](const ac::Track& t) { return t.id == id; });
     if (it == tracks.end()) return;
     auto provider = service<ac::Acquire>("applecatalog.acquire");
     if (!provider) { status = "No licensed download provider configured."; refresh(); return; }
     ac::Track track = *it;
     selected = id; readyPath.clear(); busy = true; status = "Requesting licensed MP3…"; refresh();
-    plat::background([track, provider] {
+    plat::background([track, provider, ch, deck, previous] {
         std::string path, message;
         try {
             ac::Download result;
@@ -128,8 +135,11 @@ void acquire(const std::string& id) {
                 } else message = "Could not save the MP3. Check disk space and permissions.";
             }
         } catch (...) { message = "Acquisition failed. Check the provider and local storage."; }
-        plat::onMain([path = std::move(path), message = std::move(message)]() mutable {
+        plat::onMain([path = std::move(path), message = std::move(message), ch, deck, previous]() mutable {
             readyPath = std::move(path); finish(std::move(message));
+            if (readyPath.empty()) return;
+            if (ch < deckCount() && !deckPlaying(ch) && !deckLoading(ch) && deckPath(ch) == previous) load(deck);
+            else { status = "MP3 ready, but the selected deck changed. Choose an idle deck and load manually."; refresh(); }
         });
     });
 }
@@ -168,7 +178,7 @@ void onMessage(const std::string& json) {
     if (cmd == "ready") { refresh(); return; }
     if (busy || !modEnabled("applecatalog")) return;
     if (cmd == "search") search(web::jsonGet(json, "term"), web::jsonGet(json, "store"));
-    else if (cmd == "acquire") acquire(web::jsonGet(json, "id"));
+    else if (cmd == "acquire") acquire(web::jsonGet(json, "id"), web::jsonGet(json, "deck"));
     else if (cmd == "reveal" && fileReady()) plat::revealPath(readyPath);
     else if (cmd == "load") load(web::jsonGet(json, "deck"));
 }
@@ -185,4 +195,4 @@ void init() {
 
 RBM_MOD({.name = "applecatalog", .init = init,
          .title = "Apple catalog", .about = "Browse song metadata and acquire independently licensed local tracks.",
-         .area = "browsing", .order = 70});
+         .area = "lists", .order = 70});
