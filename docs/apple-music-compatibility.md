@@ -77,3 +77,71 @@ authorized. See https://rekordbox.com/en/support/contact/ and
 https://castlabs.com/contact/. General Widevine certification availability
 is not proof of eligibility. No vendor inquiry has been sent.
 No changes to build/signing, playback or DRM code. No claim of restored playback.
+
+## Phase 2 — native extension architecture research (2026-12-14)
+
+Requirement: Apple Music must play through rekordbox's own decks with
+Platendoos features in the same app. An external player or companion is
+not an acceptable substitute. Preserve normal DRM and runtime checks.
+
+Reviewed the fork's website/docs/internals/how-it-works.md and
+entitlements.plist. Windows keeps its executable file unmodified; macOS
+currently changes the executable and re-signs the app. This does not
+establish that the Windows runtime technique is supported or portable to
+macOS, or that a valid on-disk signature alone satisfies Castlabs.
+
+Public documentation reviewed:
+- Apple Hardened Runtime:
+  https://developer.apple.com/documentation/security/hardened-runtime
+- Apple library validation:
+  https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.cs.disable-library-validation
+- rekordbox developer page (XML library interchange):
+  https://rekordbox.com/en/support/developer/
+- Older official forum SDK discussion (no SDK planned at the time):
+  https://forums.pioneerdj.com/hc/en-us/community/posts/7602023091737-Feature-Request-SDK-for-Third-Parties
+- MusicKit:
+  https://developer.apple.com/musickit/
+- MusicKit permitted rendering:
+  https://developer.apple.com/support/terms/apple-developer-program-license-agreement/
+- Castlabs VMP and certification:
+  https://castlabs.com/security/widevine-certification/
+- Official streaming limits:
+  https://rekordbox.com/en/support/faq/streaming-7/
+
+Findings: no public, supported native rekordbox extension API was located.
+XML, MIDI and Ableton Link do not expose a general-purpose in-app mod
+interface. MusicKit's playback API is not a documented replacement for
+rekordbox's protected deck path. Castlabs offers certification but has not
+confirmed eligibility for this host. A vendor-approved extension and trust
+model is therefore a prerequisite, not an implemented design.
+
+Proposed native architecture, conditional on vendor documentation:
+  AlphaTheta-signed rekordbox host -> approved extension interface ->
+  authorized feature module; existing protected playback stays entirely
+  within the supported host playback path. No external player.
+
+Implementation gates:
+1. Obtain confirmation of supported extension interface, distribution and
+   signing policy, and streaming compatibility from AlphaTheta.
+2. Confirm Castlabs authorization requirements and which features may
+   operate on protected tracks. Do not assume Windows feature parity
+   authorizes operations restricted by the streaming provider.
+3. With documented APIs, prototype a harmless non-audio extension feature
+   first; test it in the authorized host without changing trust checks.
+4. Port only permitted features; keep the original protected playback
+   implementation and its restrictions unchanged.
+
+Native acceptance criteria (not yet tested):
+- Original rekordbox baseline still passes.
+- Authorized native extension and Apple Music playback coexist in the
+  same app and decks, with no external player.
+- Local MP3 playback works; login/logout and app restart remain stable.
+- Existing service restrictions, authorization and signature validation
+  remain enforced; unauthorized builds do not gain protected playback.
+- No private keys, tokens, media or raw account logs committed.
+- No regression in the user's selected, permitted Platendoos features.
+
+Status: native architecture research complete for public documentation;
+implementation blocked on an approved host interface and vendor trust
+requirements. No new binary patch, signing or playback changes. No vendor
+inquiry sent. Windows Platendoos playback has not been independently tested.
