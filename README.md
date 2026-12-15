@@ -349,6 +349,7 @@ layers), and the mods' windows are HTML pages in `ui/` shown in the system's web
 - Apple Music doesn't play in platendoos on macOS: its tracks are copy-protected, and the library rekordbox uses
   for them only works in rekordbox as AlphaTheta ships it. platendoos leaves it switched off (it would crash the
   patched copy at launch); use plain rekordbox for Apple Music.
+- Experimental **Apple catalog** browser: search iTunes song metadata and acquire independently licensed local MP3s through a separately configured provider. Apple Music streaming is unchanged. See [docs/apple-catalog.md](docs/apple-catalog.md) for setup and current limitations.
 
 ## Licence
 
