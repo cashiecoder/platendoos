@@ -58,9 +58,9 @@ rbm.onState = s => {
       const td=document.createElement('td'); td.textContent=v; tr.append(td);
     }
     const td=document.createElement('td'), b=document.createElement('button');
-    b.textContent='Get licensed MP3';
-    b.disabled=!!s.busy || !s.provider;
-    b.onclick=()=>rbm.send({cmd:'acquire', id:t.id});
+    b.textContent='Get & load';
+    b.disabled=!!s.busy || !s.provider || !s.decks;
+    b.onclick=()=>rbm.send({cmd:'acquire', id:t.id, deck:el('deck').value});
     td.append(b);tr.append(td);el('rows').append(tr);
   }
 };
